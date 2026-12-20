@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Saaz — Free, Ad-Free &amp; Local Music Player</title>
-  <link id="saazFavicon" rel="icon" type="image/png" href="./logo/logo.png" />
+  <link id="saazFavicon" rel="icon" type="image/png" href="./logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -110,7 +110,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button id="tabLangBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-white">HI</button>
-          <a href="./saaz.html" class="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Back to Saaz</a>
+          <a id="backToSaazLink" href="./index.html" class="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Back to Saaz</a>
         </div>
       </div>
 
@@ -138,7 +138,7 @@
     <!-- Left Sidebar (Desktop) -->
     <aside class="hidden md:flex w-60 lg:w-64 shrink-0 flex-col bg-bgPanel/90 border-r border-white/5 p-4 gap-5 overflow-y-auto">
       <div class="flex items-center gap-3 px-1">
-        <div class="saaz-logo-slot w-11 h-11 rounded-2xl bg-[#0d1024] border border-orange-400/30 flex items-center justify-center overflow-hidden shadow-lg shadow-purple-950/60 shrink-0"></div>
+        <div class="saaz-logo-slot w-12 h-12 rounded-2xl bg-[#0d1024] border border-orange-400/30 flex items-center justify-center overflow-hidden shadow-lg shadow-purple-950/60 shrink-0"></div>
         <div class="min-w-0">
           <h1 class="text-lg font-extrabold tracking-tight text-white">Saaz</h1>
           <p id="brandTagline" class="text-[10px] uppercase tracking-wider text-purple-300/90 font-semibold truncate">Sur • Taal • Free Music</p>
@@ -205,7 +205,7 @@
       <header class="shrink-0 glass border-b border-white/5 px-3 sm:px-6 py-3 space-y-2.5 z-10">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2 md:hidden shrink-0">
-            <div class="saaz-logo-slot w-9 h-9 rounded-xl bg-[#0d1024] border border-orange-400/30 flex items-center justify-center overflow-hidden shadow"></div>
+            <div class="saaz-logo-slot w-10 h-10 rounded-xl bg-[#0d1024] border border-orange-400/30 flex items-center justify-center overflow-hidden shadow"></div>
             <span class="font-extrabold text-white text-base">Saaz</span>
           </div>
 
@@ -243,13 +243,13 @@
         <!-- Mood & Language Pills -->
         <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
           <button type="button" data-pill="" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500 text-slate-950 shrink-0 transition">All</button>
-          <button type="button" data-pill="Hindi indie" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Hindi</button>
-          <button type="button" data-pill="Punjabi indie" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Punjabi</button>
+          <button type="button" data-pill="Hindi" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Hindi</button>
+          <button type="button" data-pill="Punjabi" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Punjabi</button>
           <button type="button" data-pill="Bhojpuri" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Bhojpuri</button>
           <button type="button" data-pill="Haryanvi" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Haryanvi</button>
           <button type="button" data-pill="Marathi" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Marathi</button>
-          <button type="button" data-pill="regional Indian folk" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Regional Folk</button>
-          <button type="button" data-pill="independent Indian music" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Indie</button>
+          <button type="button" data-pill="Indian" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Indian Folk</button>
+          <button type="button" data-pill="Bollywood" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Bollywood</button>
           <button type="button" data-pill="lofi" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Lo-Fi</button>
           <button type="button" data-pill="acoustic" class="mood-pill px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0 transition">Acoustic</button>
         </div>
@@ -402,12 +402,29 @@
 
   <script>
     (function () {
-      const AUDIUS_BASES = ['https://discoveryprovider.audius.co/v1', 'https://api.audius.co/v1'];
-      const PAGE_SIZE = 40;
+      let activeAudiusHost = 'https://discoveryprovider.audius.co';
+      const FALLBACK_HOSTS = [
+        'https://discoveryprovider.audius.co',
+        'https://discoveryprovider2.audius.co',
+        'https://discoveryprovider3.audius.co',
+        'https://audius-discovery-1.cultur3stake.com',
+        'https://audius-discovery-2.cultur3stake.com'
+      ];
+      const PAGE_SIZE = 100;
       const APP_NAME = 'saaz_music_player';
-      const STORAGE_KEY = 'saaz_state_v3';
+      const STORAGE_KEY = 'saaz_state_v4';
       const AUDIO_EXT = /\.(mp3|wav|ogg|m4a|flac|aac)$/i;
-      const LOGO_CANDIDATES = ['./logo/logo.png', './logo/logo.jpg', './logo/logo.webp', './logo/logo.svg'];
+
+      // Check root first (./logo.png) and subfolder second (./logo/logo.png)
+      const LOGO_CANDIDATES = [
+        './logo.png',
+        'logo.png',
+        './logo/logo.png',
+        './logo.jpg',
+        './logo.webp',
+        './logo/logo.jpg',
+        './logo/logo.webp'
+      ];
 
       const I18N = {
         en: {
@@ -430,6 +447,7 @@
           instantSamples: 'Instant Samples',
           availableHere: 'Available Here',
           playInNewTab: 'Play in New Tab',
+          seeAll: 'See All',
           localPanelTitle: 'Local MP3 & Folder Player (Zero Upload)',
           localPanelSub: 'Select MP3 files or folders from your device to play locally with zero ads.',
           selectMp3: 'Select MP3',
@@ -442,7 +460,7 @@
           emptyTitle: 'No matching tracks found here',
           emptySub: 'Try another keyword, load Instant Samples, or add Local MP3 files.',
           homeTitle: 'Saaz Discovery',
-          homeSub: 'Free, ad-free tracks available here with direct new-tab playback.',
+          homeSub: 'Free, ad-free tracks available here with direct playback.',
           localTitle: 'My Local Library',
           localSub: 'Play MP3 files and folders locally in your browser with zero upload.',
           favTitle: 'Favorites',
@@ -450,26 +468,26 @@
           queueTitle: 'Queue',
           queueSub: 'Upcoming tracks in Saaz.',
           faqsTitle: 'Frequently Asked Questions',
-          faqsSub: 'How Saaz works, availability, privacy, and new-tab playback.',
+          faqsSub: 'How Saaz works, availability, privacy, and playback.',
           dragTitle: 'Drop MP3 Files or Folders into Saaz',
           dragSub: '100% Browser-only • Zero Upload • Zero Ads',
           langBtn: 'HI',
           faqs: [
             {
-              q: 'Why is there no YouTube embed or external platform bar in Saaz?',
-              a: 'Saaz keeps its interface focused on tracks available directly in Saaz (Audius public API, Instant Samples, and your Local MP3 library) with zero third-party embed clutter.'
+              q: 'Why are some songs from Audius and others from Samples?',
+              a: 'Saaz fetches live independent tracks from Audius decentralized nodes. If your ISP blocks Audius nodes, Saaz automatically loads built-in sample tracks so playback always works.'
             },
             {
-              q: 'How does "Available Here" and New-Tab playback work?',
-              a: 'When a track is returned by Audius, Samples, or Local Library, Saaz marks it as Available Here. Clicking OK or Play in New Tab opens a dedicated Saaz tab (?play=...) when available, or falls back to direct browser playback if popups are blocked.'
+              q: 'How do I play a song directly vs in a new tab?',
+              a: 'Click on any song card to play it immediately in the Saaz bottom player, or click "Play in New Tab" to open a dedicated tab.'
             },
             {
               q: 'Are my local MP3 files uploaded to any server?',
-              a: 'No. Local files and folders are read strictly inside your browser using temporary object URLs and are automatically revoked on clear or unload.'
+              a: 'No. Local files and folders are read strictly inside your browser using temporary object URLs and are never uploaded anywhere.'
             },
             {
               q: 'What does Total Hits measure?',
-              a: 'Total Hits tracks your cumulative searches, track opens, and new-tab play actions inside Saaz, persisted locally in your browser.'
+              a: 'Total Hits tracks your cumulative searches, track plays, and new-tab play actions inside Saaz, persisted locally in your browser.'
             }
           ]
         },
@@ -493,6 +511,7 @@
           instantSamples: 'Instant Samples',
           availableHere: 'Available Here',
           playInNewTab: 'Play in New Tab',
+          seeAll: 'Saare Dekhein',
           localPanelTitle: 'Local MP3 & Folder Player (Zero Upload)',
           localPanelSub: 'Apne device se MP3 files ya folder bina upload ke aur bina ads ke chalayein.',
           selectMp3: 'Select MP3',
@@ -505,7 +524,7 @@
           emptyTitle: 'Yahan koi matching track nahi mila',
           emptySub: 'Doosra keyword try karein, Instant Samples load karein, ya Local MP3 add karein.',
           homeTitle: 'Saaz Discovery',
-          homeSub: 'Yahan uplabdh free, ad-free tracks aur direct new-tab playback.',
+          homeSub: 'Yahan uplabdh free, ad-free tracks aur direct playback.',
           localTitle: 'My Local Library',
           localSub: 'Browser mein hi MP3 files aur folders bina upload ke chalayein.',
           favTitle: 'Favorites',
@@ -513,42 +532,47 @@
           queueTitle: 'Queue',
           queueSub: 'Saaz mein agle bajne wale tracks.',
           faqsTitle: 'Aksar Pooche Jane Wale Sawal (FAQs)',
-          faqsSub: 'Saaz kaise kaam karta hai, availability, privacy aur new-tab playback.',
+          faqsSub: 'Saaz kaise kaam karta hai, availability, privacy aur playback.',
           dragTitle: 'MP3 Files ya Folder Saaz mein Drop Karein',
           dragSub: '100% Browser-only • Zero Upload • Zero Ads',
           langBtn: 'EN',
           faqs: [
             {
-              q: 'Saaz mein YouTube embed ya external platform buttons kyun nahi hain?',
-              a: 'Saaz sirf un tracks par focus karta hai jo yahan uplabdh hain (Audius public API, Instant Samples aur aapki Local MP3 library), bina external embed clutter ke.'
+              q: 'Agar saare online songs load na hon toh kya karein?',
+              a: 'Saaz live Audius API se tracks lata hai. Agar aapke network par Audius blocked ho toh Saaz built-in sample songs aur aapki Local MP3 files chalata hai.'
             },
             {
-              q: '"Available Here" aur New-Tab playback kaise kaam karta hai?',
-              a: 'Jo track Audius, Samples ya Local Library mein milta hai uspar Available Here dikhta hai. Click karne par woh new tab (?play=...) mein open hota hai; popup block ho to yahin play hota hai.'
+              q: 'Gana yahin player mein kaise bajayein?',
+              a: 'Kisi bhi song card par click karne se gana neeche player mein chalega, aur "Play in New Tab" par click karne se naye tab mein khulega.'
             },
             {
               q: 'Kya meri local MP3 files kisi server par upload hoti hain?',
-              a: 'Nahi. Local files sirf aapke browser mein temporary object URLs se chalti hain aur clear/unload par revoke ho jati hain.'
+              a: 'Nahi. Local files sirf aapke browser mein temporary object URLs se chalti hain.'
             },
             {
               q: 'Total Hits kya dikhata hai?',
-              a: 'Total Hits aapke searches, track opens aur new-tab plays ki kul sankhya dikhata hai, jo aapke browser mein save rehti hai.'
+              a: 'Total Hits aapke searches aur plays ki kul sankhya dikhata hai.'
             }
           ]
         }
       };
 
       const SAMPLE_TRACKS = [
-        { id: 'smp-1', title: 'Raag Sunset', artist: 'SoundHelix Sample', duration: 372, artwork: 'https://placehold.co/400x400/0e141f/10b981?text=Saaz', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', source: 'sample' },
-        { id: 'smp-2', title: 'Monsoon Lo-Fi', artist: 'SoundHelix Sample', duration: 425, artwork: 'https://placehold.co/400x400/0e141f/34d399?text=Saaz', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', source: 'sample' },
-        { id: 'smp-3', title: 'Acoustic Mehfil', artist: 'SoundHelix Sample', duration: 344, artwork: 'https://placehold.co/400x400/0e141f/2dd4bf?text=Saaz', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', source: 'sample' }
+        { id: 'smp-1', title: 'Raag Sunset', artist: 'SoundHelix Studio', duration: 372, artwork: 'https://placehold.co/400x400/0e141f/10b981?text=Raag+Sunset', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', source: 'sample', category: 'Hindi' },
+        { id: 'smp-2', title: 'Monsoon Lo-Fi', artist: 'SoundHelix Studio', duration: 425, artwork: 'https://placehold.co/400x400/0e141f/34d399?text=Monsoon+LoFi', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', source: 'sample', category: 'lofi' },
+        { id: 'smp-3', title: 'Acoustic Mehfil', artist: 'SoundHelix Studio', duration: 344, artwork: 'https://placehold.co/400x400/0e141f/2dd4bf?text=Mehfil', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', source: 'sample', category: 'acoustic' },
+        { id: 'smp-4', title: 'Midnight Sitars', artist: 'SoundHelix Studio', duration: 302, artwork: 'https://placehold.co/400x400/0e141f/a855f7?text=Sitar+Vibes', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', source: 'sample', category: 'Indian' },
+        { id: 'smp-5', title: 'Punjabi Beats', artist: 'SoundHelix Studio', duration: 353, artwork: 'https://placehold.co/400x400/0e141f/f97316?text=Punjabi+Beats', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3', source: 'sample', category: 'Punjabi' },
+        { id: 'smp-6', title: 'Dil Se Acoustic', artist: 'SoundHelix Studio', duration: 280, artwork: 'https://placehold.co/400x400/0e141f/ec4899?text=Dil+Se', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3', source: 'sample', category: 'Hindi' },
+        { id: 'smp-7', title: 'Desi Folk Groove', artist: 'SoundHelix Studio', duration: 420, artwork: 'https://placehold.co/400x400/0e141f/eab308?text=Desi+Folk', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3', source: 'sample', category: 'Indian' },
+        { id: 'smp-8', title: 'Night Drive Chill', artist: 'SoundHelix Studio', duration: 325, artwork: 'https://placehold.co/400x400/0e141f/3b82f6?text=Night+Chill', streamUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3', source: 'sample', category: 'lofi' }
       ];
 
       const SHELVES = [
         { id: 'trending', title: 'Trending Independent Tracks', query: '' },
-        { id: 'hindi', title: 'Hindi Independent Artists', query: 'Hindi indie' },
-        { id: 'punjabi', title: 'Punjabi Independent Music', query: 'Punjabi indie' },
-        { id: 'folk', title: 'Regional Folk & Acoustic', query: 'Indian regional folk' }
+        { id: 'hindi', title: 'Hindi Independent & Bollywood Vibes', query: 'Hindi' },
+        { id: 'punjabi', title: 'Punjabi Music & Beats', query: 'Punjabi' },
+        { id: 'folk', title: 'Indian Regional & Acoustic', query: 'Indian' }
       ];
 
       function fallbackLogoSvg() {
@@ -573,7 +597,7 @@
           const probe = new Image();
           probe.onload = function () {
             slots.forEach((slot) => {
-              slot.innerHTML = '<img src="' + src + '" alt="Saaz Logo" class="w-full h-full object-cover" />';
+              slot.innerHTML = '<img src="' + src + '" alt="Saaz Logo" class="w-full h-full object-contain p-0.5" />';
             });
             const fav = document.getElementById('saazFavicon');
             if (fav) fav.href = src;
@@ -660,19 +684,38 @@
         return m + ':' + (s < 10 ? '0' : '') + s;
       }
 
-      function normalizeAudius(item) {
+      async function resolveAudiusHost() {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch('https://api.audius.co', { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const json = await res.json();
+            if (json && Array.isArray(json.data) && json.data.length) {
+              activeAudiusHost = json.data[0];
+              return json.data.slice(0, 4);
+            }
+          }
+        } catch (e) {}
+        return FALLBACK_HOSTS;
+      }
+
+      function normalizeAudius(item, host) {
+        const baseHost = host || activeAudiusHost;
         return {
           id: 'aud-' + item.id,
           title: item.title || 'Untitled',
           artist: (item.user && (item.user.name || item.user.handle)) || 'Indie Artist',
           duration: item.duration || 0,
           artwork: (item.artwork && (item.artwork['480x480'] || item.artwork['150x150'])) || 'https://placehold.co/400x400/141c2b/10b981?text=Saaz',
-          streamUrl: AUDIUS_BASES[0] + '/tracks/' + item.id + '/stream?app_name=' + APP_NAME,
+          streamUrl: baseHost + '/v1/tracks/' + item.id + '/stream?app_name=' + APP_NAME,
           source: 'audius'
         };
       }
 
-      async function fetchAudius(query, offset, limit, sortMethod) {
+      async function fetchAudius(query, offset, limit, sortMethod, hostsList) {
+        const hosts = hostsList && hostsList.length ? hostsList : FALLBACK_HOSTS;
         const params = new URLSearchParams({
           app_name: APP_NAME,
           limit: String(limit || PAGE_SIZE),
@@ -682,16 +725,21 @@
           params.set('query', query.trim());
           params.set('sort_method', sortMethod || 'relevant');
         }
-        for (let i = 0; i < AUDIUS_BASES.length; i++) {
+
+        for (let i = 0; i < hosts.length; i++) {
+          const host = hosts[i];
           const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 10000);
+          const timer = setTimeout(() => ctrl.abort(), 8000);
           try {
-            const endpoint = query && query.trim() ? '/tracks/search' : '/tracks/trending';
-            const res = await fetch(AUDIUS_BASES[i] + endpoint + '?' + params.toString(), { signal: ctrl.signal });
+            const endpoint = query && query.trim() ? '/v1/tracks/search' : '/v1/tracks/trending';
+            const res = await fetch(host + endpoint + '?' + params.toString(), { signal: ctrl.signal });
             clearTimeout(timer);
             if (!res.ok) continue;
             const json = await res.json();
-            return Array.isArray(json && json.data) ? json.data.map(normalizeAudius) : [];
+            if (Array.isArray(json && json.data) && json.data.length > 0) {
+              activeAudiusHost = host;
+              return json.data.map((item) => normalizeAudius(item, host));
+            }
           } catch (err) {
             clearTimeout(timer);
           }
@@ -713,18 +761,29 @@
         updateSearchPagination();
         document.getElementById('statusPill').textContent = 'Searching...';
 
+        const qLower = lastSearchQuery.toLowerCase();
         const localMatches = !append && lastSearchQuery
-          ? localTracks.filter((tr) => (tr.title + ' ' + tr.artist).toLowerCase().includes(lastSearchQuery.toLowerCase()))
+          ? localTracks.filter((tr) => (tr.title + ' ' + tr.artist).toLowerCase().includes(qLower))
           : [];
-        const batch = await fetchAudius(lastSearchQuery, searchOffset, PAGE_SIZE, document.getElementById('searchSort').value);
-        const combined = localMatches.concat(batch);
+
+        const hosts = await resolveAudiusHost();
+        const batch = await fetchAudius(lastSearchQuery, searchOffset, PAGE_SIZE, document.getElementById('searchSort').value, hosts);
+
+        // Fallback to built-in sample matches if API returns nothing
+        const sampleMatches = !append && !batch.length
+          ? SAMPLE_TRACKS.filter((tr) => !qLower || (tr.title + ' ' + tr.artist + ' ' + (tr.category || '')).toLowerCase().includes(qLower))
+          : [];
+
+        const combined = localMatches.concat(batch, sampleMatches.length ? sampleMatches : (!append && !batch.length ? SAMPLE_TRACKS : []));
         const known = new Set(searchResults.map((tr) => tr.id));
         const fresh = combined.filter((tr) => !known.has(tr.id));
+
         searchResults = append ? searchResults.concat(fresh) : fresh;
         searchOffset += batch.length;
-        searchHasMore = batch.length === PAGE_SIZE;
+        searchHasMore = batch.length >= 20;
         searchBusy = false;
         recordHit(1);
+
         document.getElementById('searchCountBadge').textContent = String(searchResults.length);
         document.getElementById('statusPill').textContent = searchResults.length ? t().availableHere : 'Samples Ready';
         renderCanvas();
@@ -740,7 +799,7 @@
         wrap.classList.toggle('flex', show);
         count.textContent = searchBusy ? 'Loading more tracks...' : searchResults.length + ' tracks available here';
         btn.disabled = searchBusy || !searchHasMore;
-        btn.textContent = searchBusy ? 'Loading...' : searchHasMore ? 'Load More Songs' : 'No More Results';
+        btn.textContent = searchBusy ? 'Loading...' : searchHasMore ? 'Load More Songs' : 'All Loaded';
       }
 
       function revokeLocalUrls() {
@@ -762,7 +821,7 @@
             title: dash > 0 ? clean.slice(dash + 3).trim() : clean,
             artist: dash > 0 ? clean.slice(0, dash).trim() : 'Local MP3',
             duration: 0,
-            artwork: 'https://placehold.co/400x400/0e141f/10b981?text=Saaz',
+            artwork: 'https://placehold.co/400x400/0e141f/10b981?text=Local+MP3',
             streamUrl: URL.createObjectURL(file),
             source: 'local'
           };
@@ -851,10 +910,12 @@
               if (btn.dataset.act === 'tab') openTrackInNewTab(track);
               return;
             }
+            // Play directly in bottom player when clicking card
             queue = list.slice();
             updateBadges();
             renderDrawerQueue();
-            openTrackInNewTab(track);
+            recordHit(1);
+            playTrack(track);
           });
         });
       }
@@ -874,7 +935,7 @@
           isPlaying = true;
         } catch (e) {
           isPlaying = false;
-          showToast('Unable to start playback');
+          showToast('Stream blocked or unavailable — try another track or Local MP3');
         }
         document.getElementById('trackNotesInput').value = state.notes[track.id] || '';
         updatePlayerUI();
@@ -933,7 +994,7 @@
           box.innerHTML = '<p class="text-xs text-slate-500">Queue is empty.</p>';
           return;
         }
-        box.innerHTML = queue.slice(0, 20).map((tr) => {
+        box.innerHTML = queue.slice(0, 30).map((tr) => {
           const isCur = currentTrack && currentTrack.id === tr.id;
           return '<button type="button" data-qid="' + tr.id + '" class="w-full text-left px-2.5 py-2 rounded-xl bg-bgCard hover:bg-bgHover text-xs flex items-center justify-between gap-2">' +
             '<span class="truncate ' + (isCur ? 'text-emerald-400 font-semibold' : 'text-slate-200') + '">' + tr.title + '</span>' +
@@ -943,7 +1004,7 @@
         box.querySelectorAll('[data-qid]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const tr = queue.find((x) => x.id === btn.dataset.qid);
-            if (tr) openTrackInNewTab(tr);
+            if (tr) playTrack(tr);
           });
         });
       }
@@ -1055,14 +1116,32 @@
           searchPagination.classList.add('hidden');
           titleEl.textContent = dict.homeTitle;
           subEl.textContent = dict.homeSub;
+
           homeShelves.innerHTML = SHELVES.map((s) => {
             const list = shelfData[s.id] || [];
             if (!list.length) return '';
-            return '<section class="space-y-3"><h3 class="text-base sm:text-lg font-bold text-white">' + s.title + '</h3>' +
+            // Show up to 15 songs per shelf + "See All" button
+            return '<section class="space-y-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<h3 class="text-base sm:text-lg font-bold text-white">' + s.title + ' <span class="text-xs font-normal text-slate-400">(' + list.length + ')</span></h3>' +
+                '<button type="button" data-seeall="' + s.id + '" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300">' + dict.seeAll + ' &rarr;</button>' +
+              '</div>' +
               '<div class="shelf-row grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4" data-shelf="' + s.id + '">' +
-              list.slice(0, 5).map(trackCardHTML).join('') + '</div></section>';
+              list.slice(0, 15).map(trackCardHTML).join('') + '</div></section>';
           }).join('');
+
           homeShelves.querySelectorAll('.shelf-row').forEach((row) => bindCards(row, shelfData[row.dataset.shelf] || []));
+          homeShelves.querySelectorAll('[data-seeall]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sid = btn.dataset.seeall;
+              const shelf = SHELVES.find((x) => x.id === sid);
+              lastSearchQuery = shelf ? (shelf.query || 'Trending') : 'Trending';
+              searchResults = (shelfData[sid] || []).slice();
+              searchHasMore = true;
+              searchOffset = searchResults.length;
+              setNav('search');
+            });
+          });
           return;
         }
 
@@ -1090,7 +1169,7 @@
           list = (pl ? pl.trackIds : []).map((id) => pool.find((tr) => tr.id === id)).filter(Boolean);
         } else {
           titleEl.textContent = lastSearchQuery ? 'Search: ' + lastSearchQuery : dict.navSearch;
-          subEl.textContent = dict.availableHere;
+          subEl.textContent = dict.availableHere + ' (' + searchResults.length + ')';
           list = searchResults;
         }
 
@@ -1107,9 +1186,18 @@
 
       async function initShelves() {
         document.getElementById('statusPill').textContent = 'Loading...';
-        const results = await Promise.all(SHELVES.map((s) => fetchAudius(s.query, 0, 10, 'popular')));
+        const hosts = await resolveAudiusHost();
+        const results = await Promise.all(SHELVES.map((s) => fetchAudius(s.query, 0, 50, 'popular', hosts)));
         SHELVES.forEach((s, i) => {
-          shelfData[s.id] = results[i].length ? results[i] : (i === 0 ? SAMPLE_TRACKS : []);
+          if (results[i] && results[i].length) {
+            shelfData[s.id] = results[i];
+          } else {
+            // Fallback so every shelf has tracks even if Audius is blocked on the network
+            const filtered = s.query
+              ? SAMPLE_TRACKS.filter((tr) => (tr.category || '').toLowerCase().includes(s.query.toLowerCase()))
+              : SAMPLE_TRACKS;
+            shelfData[s.id] = filtered.length ? filtered : SAMPLE_TRACKS;
+          }
         });
         document.getElementById('statusPill').textContent = t().availableHere;
         renderCanvas();
@@ -1123,6 +1211,9 @@
         document.getElementById('mainAppShell').classList.add('hidden');
         document.querySelectorAll('footer, nav.md\\:hidden').forEach((el) => el.classList.add('hidden'));
         document.getElementById('standaloneTabView').classList.remove('hidden');
+
+        const backLink = document.getElementById('backToSaazLink');
+        if (backLink) backLink.href = window.location.href.split('?')[0];
 
         const title = params.get('title') || 'Saaz Track';
         const artist = params.get('artist') || 'Saaz';
