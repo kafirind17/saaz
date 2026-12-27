@@ -7,8 +7,8 @@ create table if not exists public.saaz_stats (
 );
 
 insert into public.saaz_stats (id, hits)
-values (1, 0)
-on conflict (id) do nothing;
+values (1, 231)
+on conflict (id) do update set hits = greatest(public.saaz_stats.hits, 231);
 
 alter table public.saaz_stats enable row level security;
 
