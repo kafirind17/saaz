@@ -128,6 +128,9 @@
     :where(html:not(.tw-ready)) #dcEmbedFrame { aspect-ratio: 16 / 9; width: 100%; background: #000; }
     :where(html:not(.tw-ready)) #dragOverlay { position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; background: rgba(2,6,23,0.8); }
     :where(html:not(.tw-ready)) #emptyBox { padding: 4rem 1rem; text-align: center; background: rgba(25,17,48,0.5); border: 1px solid rgba(168,85,247,0.15); border-radius: 1rem; }
+    :where(html:not(.tw-ready)) .lrc-line { display: block; width: 100%; text-align: left; padding: 0.375rem 0.625rem; border-radius: 0.5rem; color: #94a3b8; font-size: 0.75rem; }
+    :where(html:not(.tw-ready)) .lrc-line.active { background: rgba(147,51,234,0.35); color: #fff; font-weight: 600; }
+    :where(html:not(.tw-ready)) .lrc-plain { white-space: pre-wrap; font-size: 0.75rem; color: #cbd5e1; line-height: 1.6; }
     :where(html:not(.tw-ready)) .slider { width: 100%; accent-color: #a855f7; }
     :where(html:not(.tw-ready)) .hidden { display: none !important; }
     @media (min-width: 768px) {
@@ -1014,7 +1017,7 @@
         currentTrack = track;
         document.getElementById('trackNotesInput').value = state.notes[track.id] || '';
         document.getElementById('statusPill').textContent = 'Streaming Full Song...';
-        updatePlayerUI(); renderTranscript(0); renderCanvas();
+        updatePlayerUI(); loadLyricsForTrack(track); renderCanvas();
 
         const candidates = [];
         if (Array.isArray(track.mirrors) && track.mirrors.length) candidates.push(...track.mirrors);
@@ -1345,24 +1348,161 @@
     }
 
 
-      // ===== 8. TRANSCRIPT & MIC =====
-      function renderTranscript(sec) {
-        const box = document.getElementById('transcriptBox');
-        const capBar = document.getElementById('liveCaptionBar');
-        if (!currentTrack) { box.innerHTML = '<p class="text-slate-400 italic">' + t().transcriptPlaceholder + '</p>'; capBar.textContent = ''; return; }
-        const lines = [
-          { t: 0, en: 'Now Playing: ' + currentTrack.title, hi: 'अब बज रहा है: ' + currentTrack.title },
-          { t: 5, en: 'Artist: ' + currentTrack.artist, hi: 'कलाकार: ' + currentTrack.artist },
-          { t: 15, en: 'Mode: ' + (currentTrack.source === 'preview' ? '30s Preview' : 'Full Song Stream'), hi: 'मोड: ' + (currentTrack.source === 'preview' ? '30s प्रीव्यू' : 'पूरा गाना') }
-        ];
-        let idx = 0;
-        for (let i = 0; i < lines.length; i++) if (sec >= lines[i].t) idx = i;
-        const active = lines[idx];
-        capBar.textContent = '♪ ' + (state.lang === 'hi' ? active.hi : active.en);
-        box.innerHTML = lines.map((l, i) => '<p class="px-2 py-1 rounded-lg ' + (i === idx ? 'bg-purple-600/30 text-white font-semibold' : 'text-slate-400') + '">' + (state.lang === 'hi' ? l.hi : l.en) + '</p>').join('');
+      // ===== 8. LRCLIB SYNCED LYRICS + TRANSCRIPT & MIC =====
+      let activeLyrics = { trackId: null, lines: [], plain: '', source: '' };
+      let lastLrcIdx = -1;
+      let lyricsReqToken = 0;
+      const lyricsCache = new Map();
+      let recognition = null, micActive = false;
+
+      function parseLrc(text) {
+        const lines = [];
+        const tag = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+        String(text || '').split(/\r?\n/).forEach((raw) => {
+          const stamps = [];
+          let m;
+          tag.lastIndex = 0;
+          while ((m = tag.exec(raw))) stamps.push(m);
+          if (!stamps.length) return;
+          const label = raw.replace(new RegExp(tag.source, 'g'), '').trim();
+          if (!label) return;
+          stamps.forEach((s) => {
+            const frac = s[3] ? Number('0.' + s[3]) : 0;
+            lines.push({ time: Number(s[1]) * 60 + Number(s[2]) + frac, text: label });
+          });
+        });
+        return lines.sort((a, b) => a.time - b.time);
       }
 
-      let recognition = null, micActive = false;
+      async function lrcFetchJson(url, ms) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms || 4500);
+        try {
+          const res = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (e) { clearTimeout(timer); return null; }
+      }
+
+      async function fetchSyncedLyrics(track) {
+        if (!track || !track.title) return { lines: [], plain: '' };
+        const key = String(track.artist || '').trim().toLowerCase() + '::' + String(track.title || '').trim().toLowerCase();
+        if (lyricsCache.has(key)) return lyricsCache.get(key);
+        const artist = String(track.artist || '').split(/[,/&]/)[0].trim().replace(/\s*\(.*?\)\s*/g, '');
+        const title = String(track.title || '').replace(/\s*\((official|full|audio|lyrics|video|song|hd)[^)]*\)\s*/gi, ' ').trim();
+        const dur = Math.round(Number(track.duration) || 0);
+        let params = 'artist_name=' + encodeURIComponent(artist) + '&track_name=' + encodeURIComponent(title);
+        if (dur > 0) params += '&duration=' + dur;
+        let data = await lrcFetchJson('https://lrclib.net/api/get?' + params, 4500);
+        if (!data) {
+          const results = await lrcFetchJson('https://lrclib.net/api/search?q=' + encodeURIComponent((artist ? artist + ' ' : '') + title), 4500);
+          if (Array.isArray(results) && results.length) data = results.find((r) => r && r.syncedLyrics) || results[0];
+        }
+        const out = { lines: parseLrc(data && data.syncedLyrics), plain: (data && data.plainLyrics) || '' };
+        if (data) lyricsCache.set(key, out);
+        return out;
+      }
+
+      function mountLyricsUI() {
+        const box = document.getElementById('transcriptBox');
+        if (!currentTrack || activeLyrics.trackId !== currentTrack.id) return;
+        lastLrcIdx = -1;
+        box.scrollTop = 0;
+        if (activeLyrics.lines.length) {
+          box.innerHTML = activeLyrics.lines.map((l, i) =>
+            '<button type="button" data-i="' + i + '" data-seek="' + l.time + '" ' +
+            'class="lrc-line block w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition text-slate-400 hover:text-slate-200">' +
+            escXml(l.text) +
+            '</button>'
+          ).join('');
+          box.querySelectorAll('.lrc-line').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = Number(btn.dataset.seek);
+              if (Number.isFinite(target) && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+                audioEl.currentTime = target;
+                lastLrcIdx = -1;
+                renderTranscript(target);
+              }
+            });
+          });
+          return;
+        }
+        if (activeLyrics.plain) {
+          box.innerHTML = '<pre class="lrc-plain whitespace-pre-wrap font-sans text-xs text-slate-300 leading-relaxed">' +
+            escXml(activeLyrics.plain) + '</pre>';
+          return;
+        }
+        box.innerHTML = '<p class="text-slate-400 italic text-xs">Is gaane ke synced lyrics nahi mile. Notes mein [00:12.00] format daal kar chala sakte ho.</p>';
+      }
+
+      function renderTranscript(sec) {
+        const capBar = document.getElementById('liveCaptionBar');
+        const box = document.getElementById('transcriptBox');
+        if (!currentTrack) {
+          lastLrcIdx = -1;
+          activeLyrics = { trackId: null, lines: [], plain: '', source: '' };
+          box.innerHTML = '<p class="text-slate-400 italic">' + escXml(t().transcriptPlaceholder) + '</p>';
+          capBar.textContent = '';
+          return;
+        }
+        if (activeLyrics.trackId !== currentTrack.id) {
+          activeLyrics = { trackId: currentTrack.id, lines: [], plain: '', source: '' };
+          mountLyricsUI();
+          return;
+        }
+        const lines = activeLyrics.lines;
+        if (!lines.length) {
+          if (lastLrcIdx !== -2) {
+            lastLrcIdx = -2;
+            if (!micActive) capBar.textContent = '♪ ' + currentTrack.title;
+          }
+          return;
+        }
+        let idx = 0;
+        for (let i = 0; i < lines.length; i++) {
+          if (sec >= lines[i].time) idx = i;
+          else break;
+        }
+        if (idx === lastLrcIdx) return; // same line hai toh DOM mat chhedo
+        lastLrcIdx = idx;
+        if (!micActive) capBar.textContent = '♪ ' + lines[idx].text;
+        const els = box.querySelectorAll('.lrc-line');
+        els.forEach((el, i) => {
+          const active = i === idx;
+          el.classList.toggle('active', active);
+          el.classList.toggle('bg-purple-600/35', active);
+          el.classList.toggle('text-white', active);
+          el.classList.toggle('font-semibold', active);
+          el.classList.toggle('text-slate-400', !active);
+        });
+        if (els[idx]) {
+          const top = els[idx].offsetTop - box.clientHeight / 2 + els[idx].clientHeight / 2;
+          box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+      }
+
+      async function loadLyricsForTrack(track) {
+        if (!track) return;
+        const token = ++lyricsReqToken;
+        activeLyrics = { trackId: track.id, lines: [], plain: '', source: '' };
+        mountLyricsUI();
+        renderTranscript(audioEl.currentTime || 0);
+        const note = state.notes[track.id] || '';
+        const noteLines = parseLrc(note);
+        if (noteLines.length) {
+          activeLyrics = { trackId: track.id, lines: noteLines, plain: note, source: 'notes' };
+          mountLyricsUI();
+          renderTranscript(audioEl.currentTime || 0);
+          return;
+        }
+        const loaded = await fetchSyncedLyrics(track);
+        if (token !== lyricsReqToken || !currentTrack || currentTrack.id !== track.id) return;
+        activeLyrics = { trackId: track.id, lines: loaded.lines, plain: note.trim() || loaded.plain, source: loaded.lines.length ? 'lrclib' : '' };
+        mountLyricsUI();
+        renderTranscript(audioEl.currentTime || 0);
+      }
+
       function toggleLiveMic() {
         const btn = document.getElementById('micTranscriptBtn');
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1728,7 +1868,25 @@
       document.getElementById('clearLocalBtn').addEventListener('click', () => { localTracks = []; updateBadges(); renderCanvas(); });
       document.getElementById('newPlaylistBtn').addEventListener('click', () => document.getElementById('playlistCreateRow').classList.toggle('hidden'));
       document.getElementById('savePlaylistBtn').addEventListener('click', () => { const inp = document.getElementById('playlistNameInput'); if (!inp.value.trim()) return; state.playlists.push({ id: 'pl-' + Date.now(), name: inp.value.trim(), trackIds: [] }); inp.value = ''; document.getElementById('playlistCreateRow').classList.add('hidden'); saveState(); renderPlaylists(); });
-      document.getElementById('trackNotesInput').addEventListener('input', (e) => { if (currentTrack) { state.notes[currentTrack.id] = e.target.value; saveState(); } });
+      document.getElementById('trackNotesInput').addEventListener('input', (e) => {
+        if (!currentTrack) return;
+        state.notes[currentTrack.id] = e.target.value;
+        saveState();
+        const parsed = parseLrc(e.target.value);
+        if (parsed.length) {
+          lyricsReqToken++;
+          activeLyrics = { trackId: currentTrack.id, lines: parsed, plain: e.target.value, source: 'notes' };
+          mountLyricsUI();
+          lastLrcIdx = -1;
+          renderTranscript(audioEl.currentTime || 0);
+        } else if (activeLyrics.source === 'notes' || !activeLyrics.lines.length || activeLyrics.trackId !== currentTrack.id) {
+          lyricsReqToken++;
+          activeLyrics = { trackId: currentTrack.id, lines: [], plain: e.target.value.trim(), source: '' };
+          mountLyricsUI();
+          lastLrcIdx = -2;
+          if (!micActive) document.getElementById('liveCaptionBar').textContent = '♪ ' + currentTrack.title;
+        }
+      });
       const rightPane = document.getElementById('rightPane');
       ['toggleRightPaneBtn', 'footerQueueBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => { rightPane.classList.toggle('hidden'); rightPane.classList.toggle('flex'); rightPane.classList.toggle('fixed'); rightPane.classList.toggle('inset-y-0'); rightPane.classList.toggle('right-0'); rightPane.classList.toggle('z-40'); }));
       document.getElementById('clearQueueBtn').addEventListener('click', () => { queue = []; updateBadges(); renderDrawerQueue(); });
