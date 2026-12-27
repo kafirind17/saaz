@@ -121,6 +121,7 @@
     :where(html:not(.tw-ready)) footer.fixed { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; }
     :where(html:not(.tw-ready)) nav.md\:hidden { position: fixed; bottom: 84px; left: 0; right: 0; z-index: 30; }
     :where(html:not(.tw-ready)) #toast { position: fixed; top: 1rem; right: 1rem; z-index: 50; background: #110b22; border: 1px solid rgba(168,85,247,0.4); border-radius: 0.75rem; padding: 0.75rem 1rem; }
+    :where(html:not(.tw-ready)) #playlistPopover { position: fixed; z-index: 55; width: 16rem; background: #110b22; border: 1px solid rgba(168,85,247,0.4); border-radius: 1rem; padding: 0.75rem; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
     :where(html:not(.tw-ready)) #dcView { position: fixed; inset: 0; z-index: 45; overflow-y: auto; background: #090612; padding: 1rem; }
     :where(html:not(.tw-ready)) #embedModal { position: fixed; inset: 0; z-index: 55; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); padding: 1rem; }
     :where(html:not(.tw-ready)) #embedFrame,
@@ -315,6 +316,16 @@
     <span id="toastText"></span>
   </div>
 
+  <!-- Manual Playlist Add Popover -->
+  <div id="playlistPopover" class="hidden fixed z-50 w-64 p-3 rounded-2xl bg-bgPanel border border-purple-500/40 shadow-2xl">
+    <p class="text-xs font-bold text-purple-300 mb-2">Add to Playlist</p>
+    <div id="playlistPopoverList" class="space-y-1 max-h-48 overflow-y-auto"></div>
+    <div class="flex gap-1.5 mt-2 pt-2 border-t border-white/10">
+      <input id="playlistPopoverName" type="text" placeholder="New playlist name..." class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-bgCard border border-purple-500/20 text-xs text-white" />
+      <button id="playlistPopoverCreateBtn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-bold shrink-0">Create &amp; Add</button>
+    </div>
+  </div>
+
   <!-- Main App 3-Pane Shell -->
   <div id="mainAppShell" class="flex-1 flex min-h-0 overflow-hidden">
 
@@ -401,10 +412,10 @@
               class="w-full min-w-0 px-3.5 sm:px-4 py-2 rounded-full bg-bgCard border border-purple-500/20 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 transition"
             />
             <select id="searchSourceSelect" aria-label="Search source" class="hidden sm:block px-3 py-2 rounded-full bg-bgCard border border-purple-500/20 text-xs text-slate-200 focus:outline-none focus:border-purple-400">
-              <option value="all">Audius + Archive (+ Proxy)</option>
-              <option value="audius">Audius (Full Streams)</option>
-              <option value="archive">Internet Archive (Full)</option>
-              <option value="jiosaavn">Saavn Same-Origin Proxy</option>
+              <option value="gh_main" selected>Audius + Archive (GitHub Main)</option>
+              <option value="audius">Audius Only</option>
+              <option value="archive">Internet Archive Only</option>
+              <option value="local">Local MP3 Only</option>
               <option value="itunes">iTunes (30s Preview Only)</option>
             </select>
             <button id="searchBtn" type="submit" class="px-3.5 sm:px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs sm:text-sm transition shrink-0 shadow shadow-purple-900/50">
@@ -442,7 +453,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="canvasTitle" class="text-xl sm:text-3xl font-extrabold text-white">Saaz Full-Song Discovery</h2>
-            <p id="canvasSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">Full-length streams via Audius + Internet Archive + Local MP3 (JioSaavn only through same-origin proxy).</p>
+            <p id="canvasSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">Full-length streams via Audius + Internet Archive + Local MP3 (GitHub Pages mode).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-slate-200 cursor-pointer">
@@ -578,6 +589,7 @@
           <p id="liveCaptionBar" class="text-[10px] sm:text-[11px] text-fuchsia-300 font-medium truncate mt-0.5"></p>
         </div>
         <button id="playerLikeBtn" type="button" title="Like" class="p-1.5 text-slate-400 hover:text-pink-400 transition">&#9829;</button>
+        <button id="playerAddPlBtn" type="button" title="Add to Playlist" class="p-1.5 text-slate-400 hover:text-purple-300 font-bold transition">+</button>
         <button id="mobilePlayBtn" type="button" class="md:hidden w-9 h-9 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center shrink-0">&#9654;</button>
       </div>
 
@@ -614,9 +626,9 @@
   <script>
     (function () {
       // ===== 1. CORS-SAFE CATALOG GATEWAYS (STATIC HOSTING FIRST) =====
-      // JioSaavn is NEVER called directly from the browser. Use a same-origin proxy
-      // (/api/saavn?q=...&page=...&limit=...) when deployed with a Vercel/Worker backend.
-      const SAAVN_API_HOSTS = ['/api/saavn', 'https://saavn.dev/api', 'https://jiosaavn-api-privatecvc2.vercel.app'];
+      // GitHub Pages: no server proxy, so keep Saavn opt-in only.
+      const SAAVN_API_HOSTS = [];
+      const IS_GITHUB_PAGES = location.hostname.endsWith('github.io') || location.hostname === 'saaz.live' || location.hostname === 'www.saaz.live';
       const AUDIUS_HOSTS = [
         'https://discoveryprovider.audius.co',
         'https://discoveryprovider2.audius.co',
@@ -685,7 +697,7 @@
           noTrack: 'No track selected', upNext: 'Up Next Queue', notesLabel: 'Lyrics / Personal Notes',
           emptyTitle: 'No full-length tracks found here', emptySub: 'Try another artist/song name or toggle "Allow 30s Previews".',
           homeTitle: 'Saaz Full-Song Discovery',
-          homeSub: 'Full-length streams via Audius + Internet Archive + Local MP3 (JioSaavn only via same-origin proxy; iTunes 30s previews off by default).',
+          homeSub: 'Full-length streams via Audius + Internet Archive + Local MP3 (GitHub Pages mode).',
           localTitle: 'My Local Library', localSub: 'Play local MP3 files in your browser.',
           favTitle: 'Favorites', favSub: 'Your saved full tracks.',
           queueTitle: 'Queue', queueSub: 'Upcoming full tracks.',
@@ -723,7 +735,7 @@
           noTrack: 'कोई गाना नहीं चुना गया', upNext: 'अगले गाने', notesLabel: 'लिरिक्स / नोट्स',
           emptyTitle: 'कोई पूरा गाना नहीं मिला', emptySub: 'दूसरा नाम खोजें या "Allow 30s Previews" ऑन करें।',
           homeTitle: 'साज़ फुल-सॉन्ग डिस्कवरी',
-          homeSub: 'Audius + Internet Archive + लोकल MP3 से पूरे गाने (JioSaavn केवल proxy से; iTunes 30s प्रीव्यू बंद)।',
+          homeSub: 'Audius + Internet Archive + लोकल MP3 से पूरे गाने (GitHub Pages mode)।',
           localTitle: 'मेरी लोकल लाइब्रेरी', localSub: 'लोकल MP3 चलाएं।',
           favTitle: 'पसंदीदा', favSub: 'आपके सहेजे गए गाने।',
           queueTitle: 'कतार', queueSub: 'आगे बजने वाले गाने।',
@@ -732,7 +744,7 @@
           faqs: [
             {
               q: 'iTunes से सिर्फ 30 सेकंड की धुन क्यों आती थी?',
-              a: 'iTunes API सिर्फ 30 सेकंड का प्रीव्यू देता है। Saaz v5 में JioSaavn फुल-सॉन्ग कैटलॉग, Audius और Archive को प्राथमिकता दी गई है।'
+              a: 'iTunes API सिर्फ 30 सेकंड का प्रीव्यू देता है। GitHub Pages mode में Saaz Audius, Internet Archive और Lokal MP3 को प्राथमिकता देता है; iTunes प्रीव्यू बंद रहता है।'
             }
           ]
         }
@@ -1034,10 +1046,16 @@
         const mode = document.getElementById('searchSourceSelect').value;
         const allowPreviews = document.getElementById('allowPreviewsToggle').checked;
         const tasks = [];
-        if (mode === 'all' || mode === 'jiosaavn') tasks.push(fetchJioSaavn(q, searchPage, 30));
-        if (mode === 'all' || mode === 'audius') tasks.push(fetchAudius(q, 20));
-        if (mode === 'all' || mode === 'archive') tasks.push(fetchArchive(q, 10));
-        if (mode === 'itunes' || (mode === 'all' && allowPreviews)) tasks.push(fetchItunesPreview(q, 15));
+        if (mode === 'local') {
+          const qLow = q.toLowerCase();
+          const localHits = localTracks.filter((tr) => (tr.title + ' ' + tr.artist).toLowerCase().includes(qLow));
+          tasks.push(Promise.resolve(localHits));
+        } else {
+          if (mode === 'gh_main' || mode === 'audius') tasks.push(fetchAudius(q, 25));
+          if (mode === 'gh_main' || mode === 'archive') tasks.push(fetchArchive(q, 15));
+          if (!IS_GITHUB_PAGES && SAAVN_API_HOSTS.length) tasks.push(fetchJioSaavn(q, searchPage, 20));
+          if (mode === 'itunes' || (mode === 'gh_main' && allowPreviews)) tasks.push(fetchItunesPreview(q, 15));
+        }
 
         const batches = await Promise.all(tasks);
         const merged = searchResults.concat(...batches);
@@ -1368,27 +1386,100 @@
         return 'FULL';
       }
       function isLiked(id) { return state.favorites.some((tr) => tr.id === id); }
-      function toggleLike(track) { if (!track) return; const i = state.favorites.findIndex((tr) => tr.id === track.id); if (i >= 0) state.favorites.splice(i, 1); else state.favorites.unshift(track); saveState(); updateBadges(); renderCanvas(); updatePlayerUI(); }
 
-      function trackCardHTML(track) {
+      // Track catalog lookup (sirf manual playlist render/add ke liye)
+      function findTrackById(id) {
+        const pools = [
+          ...state.favorites,
+          ...localTracks,
+          ...searchResults,
+          ...Object.values(shelfData).flat(),
+          ...SAMPLE_TRACKS
+        ];
+        return pools.find((tr) => tr && tr.id === id) || null;
+      }
+
+      // Like: sirf favorites mein toggle, koi auto-playlist nahi
+      function toggleLikeManual(track) {
+        if (!track) return;
+        const idx = state.favorites.findIndex((tr) => tr.id === track.id);
+        if (idx >= 0) state.favorites.splice(idx, 1);
+        else state.favorites.unshift(track);
+        saveState();
+        updateBadges();
+        renderCanvas();
+        updatePlayerUI();
+      }
+      const toggleLike = toggleLikeManual;
+
+      // Manual playlist mein add/remove
+      function toggleTrackInPlaylist(playlistId, trackId) {
+        const pl = state.playlists.find((p) => p.id === playlistId);
+        if (!pl) return;
+        const i = pl.trackIds.indexOf(trackId);
+        if (i >= 0) pl.trackIds.splice(i, 1);
+        else pl.trackIds.push(trackId);
+        saveState();
+        renderPlaylists();
+        if (activePlaylistId === playlistId) renderCanvas();
+      }
+
+      let popoverTrack = null;
+      function renderPlaylistPopover() {
+        const box = document.getElementById('playlistPopoverList');
+        if (!state.playlists.length) {
+          box.innerHTML = '<p class="text-xs text-slate-400">No playlists yet — create one below.</p>';
+          return;
+        }
+        box.innerHTML = state.playlists.map((pl) => {
+          const checked = popoverTrack && pl.trackIds.includes(popoverTrack.id);
+          return '<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-bgCard text-xs text-slate-200 cursor-pointer">' +
+            '<input type="checkbox" data-pop-pl="' + escXml(pl.id) + '" ' + (checked ? 'checked' : '') + ' class="accent-purple-500" />' +
+            '<span class="truncate">' + escXml(pl.name) + '</span></label>';
+        }).join('');
+        box.querySelectorAll('[data-pop-pl]').forEach((cb) => cb.addEventListener('change', () => {
+          if (popoverTrack) toggleTrackInPlaylist(cb.dataset.popPl, popoverTrack.id);
+        }));
+      }
+      function openPlaylistPopover(track, anchor) {
+        if (!track) return showToast('Select a track first');
+        popoverTrack = track;
+        renderPlaylistPopover();
+        const pop = document.getElementById('playlistPopover');
+        pop.classList.remove('hidden');
+        const rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+        const left = rect ? Math.min(window.innerWidth - 270, Math.max(8, rect.left)) : 16;
+        const top = rect ? Math.min(window.innerHeight - 260, Math.max(8, rect.bottom + 6)) : 80;
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
+      }
+      function closePlaylistPopover() {
+        document.getElementById('playlistPopover').classList.add('hidden');
+        popoverTrack = null;
+      }
+
+      function trackCardHTML(track, opts) {
         const active = currentTrack && currentTrack.id === track.id;
         const liked = isLiked(track.id);
-        const safeTitle = String(track.title || '').replace(/"/g, '&quot;');
-        return '<article class="card group p-3 rounded-2xl bg-bgCard hover:bg-bgHover border ' + (active ? 'border-purple-400' : 'border-purple-500/10') + ' transition cursor-pointer flex flex-col" data-id="' + track.id + '">' +
+        const inPlaylist = !!(opts && opts.inPlaylist);
+        return '<article class="card group p-3 rounded-2xl bg-bgCard hover:bg-bgHover border ' + (active ? 'border-purple-400' : 'border-purple-500/10') + ' transition cursor-pointer flex flex-col" data-id="' + escXml(String(track.id)) + '">' +
           '<div class="relative aspect-square rounded-xl overflow-hidden bg-slate-900 mb-2.5">' +
-            '<img src="' + (track.artwork || safeArt(track)) + '" alt="' + safeTitle + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + safeArt(track) + '\'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />' +
+            '<img src="' + escXml(track.artwork || safeArt(track)) + '" alt="' + escXml(track.title || '') + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + safeArt(track) + '\'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />' +
             '<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-purple-950/90 border border-purple-400/40 text-[10px] font-bold text-purple-200">' + sourceBadgeLabel(track.source) + '</span>' +
             '<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-[10px] text-slate-200">' + fmtTime(track.duration) + '</span>' +
           '</div>' +
-          '<p class="text-sm font-semibold truncate ' + (active ? 'text-purple-300' : 'text-white') + '">' + track.title + '</p>' +
-          '<p class="text-xs text-slate-400 truncate">' + track.artist + '</p>' +
-          '<div class="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between gap-2 text-xs">' +
-            '<button type="button" data-act="like" class="' + (liked ? 'text-pink-400' : 'text-slate-400 hover:text-white') + '">' + (liked ? '&#9829;' : '&#9825;') + '</button>' +
-            '<button type="button" data-act="tab" class="text-purple-300 hover:text-purple-200 font-semibold truncate">↓ Download Center</button>' +
+          '<p class="text-sm font-semibold truncate ' + (active ? 'text-purple-300' : 'text-white') + '">' + escXml(track.title || '') + '</p>' +
+          '<p class="text-xs text-slate-400 truncate">' + escXml(track.artist || '') + '</p>' +
+          '<div class="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between gap-1.5 text-xs">' +
+            '<button type="button" data-act="like" title="Like" class="' + (liked ? 'text-pink-400' : 'text-slate-400 hover:text-white') + '">' + (liked ? '&#9829;' : '&#9825;') + '</button>' +
+            '<button type="button" data-act="add-pl" title="Add to Playlist" class="px-1 text-purple-300 hover:text-purple-200 font-bold">+</button>' +
+            (inPlaylist
+              ? '<button type="button" data-act="remove-pl" class="text-rose-300 hover:text-rose-200 font-semibold">Remove</button>'
+              : '<button type="button" data-act="tab" class="text-purple-300 hover:text-purple-200 font-semibold truncate">↓ Download Center</button>') +
           '</div></article>';
       }
 
-      function bindCards(container, list) {
+      function bindCards(container, list, opts) {
         container.querySelectorAll('.card').forEach((el) => {
           const track = list.find((tr) => tr.id === el.dataset.id);
           if (!track) return;
@@ -1397,6 +1488,8 @@
             if (btn) {
               e.stopPropagation();
               if (btn.dataset.act === 'like') toggleLike(track);
+              if (btn.dataset.act === 'add-pl') openPlaylistPopover(track, btn);
+              if (btn.dataset.act === 'remove-pl' && activePlaylistId) toggleTrackInPlaylist(activePlaylistId, track.id);
               if (btn.dataset.act === 'tab') openDownloadCenter(track);
               return;
             }
@@ -1450,7 +1543,14 @@
 
       function renderPlaylists() {
         const wrap = document.getElementById('playlistsList');
-        wrap.innerHTML = state.playlists.map((pl) => '<button type="button" data-plid="' + pl.id + '" class="w-full text-left px-3 py-1.5 rounded-lg text-xs ' + (activePlaylistId === pl.id ? 'bg-purple-500/20 text-purple-300 font-semibold' : 'text-slate-300 hover:bg-white/5') + '">' + pl.name + ' (' + pl.trackIds.length + ')</button>').join('');
+        wrap.innerHTML = state.playlists.map((pl) => '<button type="button" data-plid="' + escXml(pl.id) + '" class="w-full text-left px-3 py-1.5 rounded-lg text-xs ' + (activePlaylistId === pl.id && activeNav === 'playlist' ? 'bg-purple-500/20 text-purple-300 font-semibold' : 'text-slate-300 hover:bg-white/5') + '">' + escXml(pl.name) + ' (' + pl.trackIds.length + ')</button>').join('');
+        wrap.querySelectorAll('[data-plid]').forEach((b) => b.addEventListener('click', () => {
+          activePlaylistId = b.dataset.plid;
+          activeNav = 'playlist';
+          closePlaylistPopover();
+          renderPlaylists();
+          renderCanvas();
+        }));
       }
 
       function renderFaqs() {
@@ -1503,7 +1603,10 @@
         if (activeNav === 'faqs') { homeShelves.classList.add('hidden'); flatGrid.classList.add('hidden'); emptyBox.classList.add('hidden'); titleEl.textContent = dict.faqsTitle; subEl.textContent = dict.faqsSub; return; }
 
         if (activeNav === 'home' && !activePill) {
-          const hasShelf = SHELVES.some((s) => (shelfData[s.id] || []).length);
+          const displayShelves = localTracks.length
+            ? [{ id: '__local', title: 'Local MP3 Library', query: '' }].concat(SHELVES)
+            : SHELVES;
+          const hasShelf = displayShelves.some((s) => ((s.id === '__local' ? localTracks : shelfData[s.id]) || []).length);
           titleEl.textContent = dict.homeTitle; subEl.textContent = dict.homeSub;
           if (!hasShelf) {
             homeShelves.classList.add('hidden'); flatGrid.classList.add('hidden'); homeShelves.innerHTML = '';
@@ -1512,13 +1615,17 @@
           }
           emptyBox.classList.add('hidden');
           homeShelves.classList.remove('hidden'); flatGrid.classList.add('hidden');
-          homeShelves.innerHTML = SHELVES.map((s) => {
-            const list = shelfData[s.id] || [];
+          homeShelves.innerHTML = displayShelves.map((s) => {
+            const list = s.id === '__local' ? localTracks : (shelfData[s.id] || []);
             if (!list.length) return '';
             return '<section class="space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="text-base sm:text-lg font-bold text-white">' + escXml(s.title) + ' <span class="text-xs font-normal text-slate-400">(' + list.length + ')</span></h3><button type="button" data-seeall="' + s.id + '" class="text-xs font-semibold text-purple-300 hover:text-purple-200">' + dict.seeAll + ' &rarr;</button></div><div class="shelf-row grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4" data-shelf="' + s.id + '">' + list.slice(0, 10).map(trackCardHTML).join('') + '</div></section>';
           }).join('');
-          homeShelves.querySelectorAll('.shelf-row').forEach((row) => bindCards(row, shelfData[row.dataset.shelf] || []));
+          homeShelves.querySelectorAll('.shelf-row').forEach((row) => {
+            const list = row.dataset.shelf === '__local' ? localTracks : (shelfData[row.dataset.shelf] || []);
+            bindCards(row, list);
+          });
           homeShelves.querySelectorAll('[data-seeall]').forEach((btn) => btn.addEventListener('click', () => {
+            if (btn.dataset.seeall === '__local') { setNav('local'); return; }
             const s = SHELVES.find((x) => x.id === btn.dataset.seeall);
             lastSearchQuery = s ? s.query : 'Arijit Singh';
             searchResults = (shelfData[btn.dataset.seeall] || []).slice();
@@ -1528,12 +1635,21 @@
         }
 
         homeShelves.classList.add('hidden'); flatGrid.classList.remove('hidden');
-        const list = activeNav === 'local' ? localTracks : activeNav === 'favorites' ? state.favorites : activeNav === 'queue' ? queue : searchResults;
-        titleEl.textContent = activeNav === 'local' ? dict.localTitle : activeNav === 'favorites' ? dict.favTitle : activeNav === 'queue' ? dict.queueTitle : (lastSearchQuery ? 'Search: ' + lastSearchQuery : dict.navSearch);
+        let list = [];
+        if (activeNav === 'local') list = localTracks;
+        else if (activeNav === 'favorites') list = state.favorites;
+        else if (activeNav === 'queue') list = queue;
+        else if (activeNav === 'playlist') {
+          const pl = state.playlists.find((p) => p.id === activePlaylistId);
+          list = (pl ? pl.trackIds : []).map(findTrackById).filter(Boolean);
+        } else list = searchResults;
+        const activePl = state.playlists.find((p) => p.id === activePlaylistId);
+        titleEl.textContent = activeNav === 'local' ? dict.localTitle : activeNav === 'favorites' ? dict.favTitle : activeNav === 'queue' ? dict.queueTitle : activeNav === 'playlist' ? (activePl ? activePl.name : dict.playlistsLabel) : (lastSearchQuery ? 'Search: ' + lastSearchQuery : dict.navSearch);
         subEl.textContent = dict.availableHere + ' (' + list.length + ')';
         document.getElementById('searchCount').textContent = 'Showing ' + list.length + ' tracks (Page ' + searchPage + ')';
+        const cardOpts = { inPlaylist: activeNav === 'playlist' };
         if (!list.length) { flatGrid.innerHTML = ''; showEmptyState(); }
-        else { emptyBox.classList.add('hidden'); flatGrid.innerHTML = list.map(trackCardHTML).join(''); bindCards(flatGrid, list); }
+        else { emptyBox.classList.add('hidden'); flatGrid.innerHTML = list.map((tr) => trackCardHTML(tr, cardOpts)).join(''); bindCards(flatGrid, list, cardOpts); }
       }
 
       function showEmptyState(title, sub) {
@@ -1550,26 +1666,22 @@
         showToast('Showing built-in demo samples — not the full catalog');
       }
       async function initShelves() {
-        document.getElementById('statusPill').textContent = 'Loading Full Songs...';
+        document.getElementById('statusPill').textContent = 'Loading Audius & Archive...';
         const results = await Promise.all(SHELVES.map(async (s) => {
-          // Audius + Internet Archive are the primary static-hosting catalogs;
-          // Saavn only answers when the same-origin proxy (/api/saavn) is deployed.
-          const [aud, arc, js] = await Promise.all([
-            fetchAudius(s.query, 10),
-            fetchArchive(s.query, 6),
-            fetchJioSaavn(s.query, 1, 20)
+          const [aud, arc] = await Promise.all([
+            fetchAudius(s.query, 15),
+            fetchArchive(s.query, 10)
           ]);
-          const combined = aud.concat(arc, js);
+          const combined = aud.concat(arc);
           if (combined.length) return combined;
+          if (localTracks.length) return localTracks;
           if (state.allowPreviews) return await fetchItunesPreview(s.query, 12);
-          return [];
+          return SAMPLE_TRACKS;
         }));
-        SHELVES.forEach((s, i) => { shelfData[s.id] = results[i] || []; });
-        const total = Object.values(shelfData).reduce((n, list) => n + list.length, 0);
-        document.getElementById('statusPill').textContent = total ? 'Full-Song Ready' : 'Catalog Unavailable';
-        if (!total) {
-          showToast('Catalog unreachable — Retry, load Instant Samples, or add Local MP3');
-        }
+        SHELVES.forEach((s, i) => { shelfData[s.id] = results[i] || SAMPLE_TRACKS; });
+        const usingSamples = SHELVES.every((s) => (shelfData[s.id] || []).length && (shelfData[s.id] || []).every((tr) => String(tr.id).startsWith('smp-')));
+        document.getElementById('statusPill').textContent = usingSamples ? 'Offline Samples (APIs Blocked)' : 'GitHub Mode Ready';
+        if (usingSamples) showToast('Catalog APIs blocked — showing optional built-in samples; tap ↻ Retry');
         renderCanvas();
       }
 
@@ -1625,6 +1737,22 @@
       document.getElementById('nextBtn').addEventListener('click', playNext);
       document.getElementById('prevBtn').addEventListener('click', playPrev);
       document.getElementById('playerLikeBtn').addEventListener('click', () => toggleLike(currentTrack));
+      document.getElementById('playerAddPlBtn').addEventListener('click', (e) => openPlaylistPopover(currentTrack, e.currentTarget));
+      document.getElementById('playlistPopoverCreateBtn').addEventListener('click', () => {
+        const inp = document.getElementById('playlistPopoverName');
+        const name = inp.value.trim();
+        if (!name) return showToast('Enter a playlist name');
+        if (!popoverTrack) return showToast('Select a track first');
+        state.playlists.push({ id: 'pl-' + Date.now(), name, trackIds: [popoverTrack.id] });
+        inp.value = ''; saveState(); renderPlaylists(); renderPlaylistPopover();
+        showToast('Created "' + name + '" and added track');
+      });
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('playlistPopover');
+        if (pop.classList.contains('hidden')) return;
+        if (pop.contains(e.target) || e.target.closest('[data-act="add-pl"]') || e.target.closest('#playerAddPlBtn')) return;
+        closePlaylistPopover();
+      });
       document.getElementById('shuffleBtn').addEventListener('click', () => { state.shuffle = !state.shuffle; saveState(); updatePlayerUI(); });
       document.getElementById('repeatBtn').addEventListener('click', () => { state.repeatMode = state.repeatMode === 'off' ? 'all' : state.repeatMode === 'all' ? 'one' : 'off'; saveState(); updatePlayerUI(); });
       const seekBar = document.getElementById('seekBar');
