@@ -415,7 +415,7 @@
               class="w-full min-w-0 px-3.5 sm:px-4 py-2 rounded-full bg-bgCard border border-purple-500/20 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 transition"
             />
             <select id="searchSourceSelect" aria-label="Search source" class="hidden sm:block px-3 py-2 rounded-full bg-bgCard border border-purple-500/20 text-xs text-slate-200 focus:outline-none focus:border-purple-400">
-              <option value="gh_main" selected>Audius + Archive (GitHub Main)</option>
+              <option value="gh_main" selected>Audius + Archive</option>
               <option value="audius">Audius Only</option>
               <option value="archive">Internet Archive Only</option>
               <option value="local">Local MP3 Only</option>
@@ -429,9 +429,6 @@
           <div class="flex items-center gap-2 shrink-0">
             <button id="langToggleBtn" type="button" title="Switch language (EN / HI)" class="px-3 py-1.5 rounded-full bg-purple-600/25 hover:bg-purple-600/40 border border-purple-400/40 text-xs font-extrabold text-purple-100 transition">
               हिंदी
-            </button>
-            <button id="toggleRightPaneBtn" type="button" data-i18n="drawerToggle" class="hidden lg:inline-flex px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition">
-              Transcript / Queue
             </button>
           </div>
         </div>
@@ -456,7 +453,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="canvasTitle" class="text-xl sm:text-3xl font-extrabold text-white">Saaz Full-Song Discovery</h2>
-            <p id="canvasSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">Full-length streams via Audius + Internet Archive + Local MP3 (GitHub Pages mode).</p>
+            <p id="canvasSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">Full-length streams via Audius + Internet Archive + Local MP3.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-slate-200 cursor-pointer">
@@ -524,43 +521,6 @@
       </section>
     </main>
 
-    <!-- Right Collapsible Live Transcript, Queue & Notes Drawer -->
-    <aside id="rightPane" class="hidden xl:flex w-80 lg:w-96 shrink-0 flex-col bg-bgPanel/95 border-l border-purple-500/15 p-4 gap-4 overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div class="min-w-0">
-          <p data-i18n="drawerTitle" class="text-xs font-bold uppercase tracking-wider text-purple-400">Live Transcript &amp; Drawer</p>
-          <p id="drawerTrackName" class="text-sm font-semibold text-white truncate">No track selected</p>
-        </div>
-        <button id="clearQueueBtn" type="button" data-i18n="clearBtn" class="text-xs text-slate-400 hover:text-white shrink-0">Clear</button>
-      </div>
-
-      <div class="space-y-2 p-3 rounded-2xl bg-bgCard border border-purple-500/25">
-        <div class="flex items-center justify-between gap-2">
-          <p data-i18n="transcriptTitle" class="text-xs font-bold text-purple-300">Live Transcript / Lyrics</p>
-          <button id="micTranscriptBtn" type="button" class="px-2.5 py-1 rounded-full bg-purple-600/25 hover:bg-purple-600/40 border border-purple-400/40 text-[10px] font-bold text-purple-200 transition">
-            Live Mic
-          </button>
-        </div>
-        <div id="transcriptBox" class="max-h-48 overflow-y-auto space-y-1.5 text-xs pr-1">
-          <p id="transcriptPlaceholder" class="text-slate-400 italic">Play any song to see live synced transcript / lyrics here.</p>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <p data-i18n="upNext" class="text-xs font-semibold text-slate-300">Up Next Queue</p>
-        <div id="drawerQueueList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
-      </div>
-
-      <div class="space-y-2 pt-3 border-t border-white/10 flex-1 flex flex-col">
-        <label for="trackNotesInput" data-i18n="notesLabel" class="text-xs font-semibold text-slate-300">Lyrics / Personal Notes</label>
-        <textarea
-          id="trackNotesInput"
-          rows="4"
-          placeholder="Write lyrics or notes for this track..."
-          class="w-full flex-1 rounded-xl bg-bgCard border border-purple-500/20 p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-400 resize-none"
-        ></textarea>
-      </div>
-    </aside>
   </div>
 
   <!-- Mobile Bottom Navigation Bar -->
@@ -589,7 +549,6 @@
             <span id="playerSourceBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold shrink-0">IDLE</span>
           </div>
           <p id="playerArtist" class="text-[11px] sm:text-xs text-slate-400 truncate">Full Songs • Ad-Free • Auto-Fallback</p>
-          <p id="liveCaptionBar" class="text-[10px] sm:text-[11px] text-fuchsia-300 font-medium truncate mt-0.5"></p>
         </div>
         <button id="playerLikeBtn" type="button" title="Like" class="p-1.5 text-slate-400 hover:text-pink-400 transition">&#9829;</button>
         <button id="playerAddPlBtn" type="button" title="Add to Playlist" class="p-1.5 text-slate-400 hover:text-purple-300 font-bold transition">+</button>
@@ -618,7 +577,6 @@
           <span data-i18n="totalHitsLabel">Total Hits</span>:
           <span id="totalHitsValue" class="font-extrabold text-white tabular-nums">447</span>
         </div>
-        <button id="footerQueueBtn" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-xs font-semibold text-purple-200">Transcript</button>
         <input id="volumeBar" type="range" min="0" max="1" step="0.01" value="0.8" class="slider w-20 md:w-24" />
       </div>
     </div>
@@ -695,17 +653,15 @@
           playlistsLabel: 'Playlists', newPlaylist: '+ New', addBtn: 'Add',
           pickFiles: '+ Select MP3 Files', pickFolder: '+ Select Audio Folder',
           searchPlaceholder: 'Search any song, Arijit, Diljit, Sidhu, Shreya, Atif, KK, Global...',
-          searchBtn: 'Search', totalHitsLabel: 'Total Hits', drawerToggle: 'Transcript / Queue',
+          searchBtn: 'Search', totalHitsLabel: 'Total Hits',
           availableHere: 'Playing Full Song', seeAll: 'See All',
           localPanelTitle: 'Local MP3 & Folder Player (Zero Upload)',
           localPanelSub: 'Select MP3 files or folders from your device to play locally.',
           selectMp3: 'Select MP3', selectFolderShort: 'Select Folder', clearBtn: 'Clear',
-          drawerTitle: 'Live Transcript & Drawer', transcriptTitle: 'Live Transcript / Lyrics',
-          transcriptPlaceholder: 'Play any full song to see live synced transcript / lyrics here.',
-          noTrack: 'No track selected', upNext: 'Up Next Queue', notesLabel: 'Lyrics / Personal Notes',
+          noTrack: 'No track selected',
           emptyTitle: 'No full-length tracks found here', emptySub: 'Try another artist/song name or toggle "Allow 30s Previews".',
           homeTitle: 'Saaz Full-Song Discovery',
-          homeSub: 'Full-length streams via Audius + Internet Archive + Local MP3 (GitHub Pages mode).',
+          homeSub: 'Full-length streams via Audius + Internet Archive + Local MP3.',
           localTitle: 'My Local Library', localSub: 'Play local MP3 files in your browser.',
           favTitle: 'Favorites', favSub: 'Your saved full tracks.',
           queueTitle: 'Queue', queueSub: 'Upcoming full tracks.',
@@ -718,8 +674,8 @@
               a: 'Apple iTunes Search API legally only exposes 30-second previews. Saaz disables iTunes previews by default (toggle "Allow 30s Previews" to opt in) and prioritizes Audius, Internet Archive, and Local MP3 full-length playback.'
             },
             {
-              q: 'Why is JioSaavn not showing songs on GitHub Pages?',
-              a: 'Static GitHub Pages cannot host a same-origin /api/saavn proxy, and third-party Saavn APIs block browser CORS/DNS. Deploy the included api/saavn.js proxy on Vercel to enable Saavn; until then Audius, Internet Archive, and Local MP3 work directly.'
+              q: 'Why is JioSaavn not showing songs here?',
+              a: 'Browser-direct Saavn APIs block CORS/DNS. Deploy the included api/saavn.js proxy on Vercel to enable Saavn; until then Audius, Internet Archive, and Local MP3 work directly.'
             },
             {
               q: 'Can a browser website directly stream Spotify songs?',
@@ -733,17 +689,15 @@
           playlistsLabel: 'प्लेलिस्ट', newPlaylist: '+ नई', addBtn: 'जोड़ें',
           pickFiles: '+ MP3 फ़ाइलें चुनें', pickFolder: '+ ऑडियो फ़ोल्डर चुनें',
           searchPlaceholder: 'अरिजीत, दिलजीत, सिद्धू, श्रेया, आतिफ, KK या कोई भी गाना खोजें...',
-          searchBtn: 'खोजें', totalHitsLabel: 'कुल हिट्स', drawerToggle: 'ट्रांसक्रिप्ट / कतार',
+          searchBtn: 'खोजें', totalHitsLabel: 'कुल हिट्स',
           availableHere: 'पूरा गाना चल रहा है', seeAll: 'सभी देखें',
           localPanelTitle: 'लोकल MP3 और फ़ोल्डर प्लेयर',
           localPanelSub: 'अपने डिवाइस से MP3 फ़ाइलें चलाएं।',
           selectMp3: 'MP3 चुनें', selectFolderShort: 'फ़ोल्डर चुनें', clearBtn: 'साफ़ करें',
-          drawerTitle: 'लाइव ट्रांसक्रिप्ट', transcriptTitle: 'लाइव ट्रांसक्रिप्ट / लिरिक्स',
-          transcriptPlaceholder: 'लाइव ट्रांसक्रिप्ट देखने के लिए गाना चलाएं।',
-          noTrack: 'कोई गाना नहीं चुना गया', upNext: 'अगले गाने', notesLabel: 'लिरिक्स / नोट्स',
+          noTrack: 'कोई गाना नहीं चुना गया',
           emptyTitle: 'कोई पूरा गाना नहीं मिला', emptySub: 'दूसरा नाम खोजें या "Allow 30s Previews" ऑन करें।',
           homeTitle: 'साज़ फुल-सॉन्ग डिस्कवरी',
-          homeSub: 'Audius + Internet Archive + लोकल MP3 से पूरे गाने (GitHub Pages mode)।',
+          homeSub: 'Audius + Internet Archive + लोकल MP3 से पूरे गाने।',
           localTitle: 'मेरी लोकल लाइब्रेरी', localSub: 'लोकल MP3 चलाएं।',
           favTitle: 'पसंदीदा', favSub: 'आपके सहेजे गए गाने।',
           queueTitle: 'कतार', queueSub: 'आगे बजने वाले गाने।',
@@ -752,7 +706,7 @@
           faqs: [
             {
               q: 'iTunes से सिर्फ 30 सेकंड की धुन क्यों आती थी?',
-              a: 'iTunes API सिर्फ 30 सेकंड का प्रीव्यू देता है। GitHub Pages mode में Saaz Audius, Internet Archive और Lokal MP3 को प्राथमिकता देता है; iTunes प्रीव्यू बंद रहता है।'
+              a: 'iTunes API सिर्फ 30 सेकंड का प्रीव्यू देता है। Saaz Audius, Internet Archive और Lokal MP3 को प्राथमिकता देता है; iTunes प्रीव्यू बंद रहता है।'
             }
           ]
         }
@@ -1030,7 +984,8 @@
         userPaused = false; resumePending = false; clearResumeTimers();
         switchingTrack = true;
         setTimeout(() => { switchingTrack = false; }, 1200);
-        document.getElementById('trackNotesInput').value = state.notes[track.id] || '';
+        const notesEl = document.getElementById('trackNotesInput');
+        if (notesEl) notesEl.value = state.notes[track.id] || '';
         setStatus('Streaming Full Song...');
         updatePlayerUI(); loadLyricsForTrack(track); renderCanvas();
 
@@ -1423,7 +1378,7 @@
 
       function mountLyricsUI() {
         const box = document.getElementById('transcriptBox');
-        if (!currentTrack || activeLyrics.trackId !== currentTrack.id) return;
+        if (!box || !currentTrack || activeLyrics.trackId !== currentTrack.id) return;
         lastLrcIdx = -1;
         box.scrollTop = 0;
         if (activeLyrics.lines.length) {
@@ -1456,11 +1411,12 @@
       function renderTranscript(sec) {
         const capBar = document.getElementById('liveCaptionBar');
         const box = document.getElementById('transcriptBox');
+        if (!capBar && !box) return;
         if (!currentTrack) {
           lastLrcIdx = -1;
           activeLyrics = { trackId: null, lines: [], plain: '', source: '' };
-          box.innerHTML = '<p class="text-slate-400 italic">' + escXml(t().transcriptPlaceholder) + '</p>';
-          capBar.textContent = '';
+          if (box) box.innerHTML = '';
+          if (capBar) capBar.textContent = '';
           return;
         }
         if (activeLyrics.trackId !== currentTrack.id) {
@@ -1472,7 +1428,7 @@
         if (!lines.length) {
           if (lastLrcIdx !== -2) {
             lastLrcIdx = -2;
-            if (!micActive) capBar.textContent = '♪ ' + currentTrack.title;
+            if (!micActive && capBar) capBar.textContent = '♪ ' + currentTrack.title;
           }
           return;
         }
@@ -1483,7 +1439,8 @@
         }
         if (idx === lastLrcIdx) return; // same line hai toh DOM mat chhedo
         lastLrcIdx = idx;
-        if (!micActive) capBar.textContent = '♪ ' + lines[idx].text;
+        if (!micActive && capBar) capBar.textContent = '♪ ' + lines[idx].text;
+        if (!box) return;
         const els = box.querySelectorAll('.lrc-line');
         els.forEach((el, i) => {
           const active = i === idx;
@@ -1500,7 +1457,7 @@
       }
 
       async function loadLyricsForTrack(track) {
-        if (!track) return;
+        if (!track || (!document.getElementById('transcriptBox') && !document.getElementById('liveCaptionBar'))) return;
         const token = ++lyricsReqToken;
         activeLyrics = { trackId: track.id, lines: [], plain: '', source: '' };
         mountLyricsUI();
@@ -1522,13 +1479,14 @@
 
       function toggleLiveMic() {
         const btn = document.getElementById('micTranscriptBtn');
+        if (!btn) return;
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) return showToast('Speech Recognition not supported');
         if (micActive && recognition) { recognition.stop(); micActive = false; btn.textContent = 'Live Mic'; return; }
         recognition = new SR(); recognition.continuous = true; recognition.interimResults = true;
         recognition.lang = state.lang === 'hi' ? 'hi-IN' : 'en-IN';
         recognition.onstart = () => { micActive = true; btn.textContent = 'Listening...'; };
-        recognition.onresult = (e) => { let txt = ''; for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript + ' '; if (txt.trim()) document.getElementById('liveCaptionBar').textContent = '🎙 ' + txt.trim(); };
+        recognition.onresult = (e) => { let txt = ''; for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript + ' '; const cap = document.getElementById('liveCaptionBar'); if (txt.trim() && cap) cap.textContent = '🎙 ' + txt.trim(); };
         recognition.onend = () => { micActive = false; btn.textContent = 'Live Mic'; };
         recognition.start();
       }
@@ -1798,7 +1756,8 @@
         document.getElementById('playerArtist').textContent = (currentTrack && currentTrack.artist) || 'Full Songs • Ad-Free • Auto-Fallback';
         document.getElementById('playerArt').src = (currentTrack && (currentTrack.artwork || safeArt(currentTrack))) || artFor('Saaz');
         document.getElementById('playerSourceBadge').textContent = currentTrack ? sourceBadgeLabel(currentTrack.source) : 'IDLE';
-        document.getElementById('drawerTrackName').textContent = (currentTrack && currentTrack.title) || dict.noTrack;
+        const drawerName = document.getElementById('drawerTrackName');
+        if (drawerName) drawerName.textContent = (currentTrack && currentTrack.title) || dict.noTrack;
         document.getElementById('playPauseGlyph').innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
         document.getElementById('mobilePlayBtn').innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
         document.getElementById('playerEq').classList.toggle('hidden', !currentTrack);
@@ -1812,6 +1771,7 @@
 
       function renderDrawerQueue() {
         const box = document.getElementById('drawerQueueList');
+        if (!box) return;
         if (!queue.length) { box.innerHTML = '<p class="text-xs text-slate-500">Queue is empty.</p>'; return; }
         box.innerHTML = queue.slice(0, 30).map((tr) => '<button type="button" data-qid="' + tr.id + '" class="w-full text-left px-2.5 py-2 rounded-xl bg-bgCard hover:bg-bgHover text-xs flex items-center justify-between gap-2"><span class="truncate ' + (currentTrack && currentTrack.id === tr.id ? 'text-purple-300 font-semibold' : 'text-slate-200') + '">' + tr.title + '</span><span class="text-[10px] text-emerald-300 shrink-0">' + sourceBadgeLabel(tr.source) + '</span></button>').join('');
         box.querySelectorAll('[data-qid]').forEach((b) => b.addEventListener('click', () => { const tr = queue.find((x) => x.id === b.dataset.qid); if (tr) playTrack(tr); }));
@@ -1988,7 +1948,6 @@
       document.getElementById('loadMoreBtn').addEventListener('click', () => { if (lastSearchQuery) { searchPage++; runSearch(lastSearchQuery, true); } });
       document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => setNav(b.dataset.nav)));
       document.getElementById('footerFaqsBtn').addEventListener('click', () => setNav('faqs'));
-      document.getElementById('micTranscriptBtn').addEventListener('click', toggleLiveMic);
       document.getElementById('langToggleBtn').addEventListener('click', () => { state.lang = state.lang === 'en' ? 'hi' : 'en'; saveState(); applyI18n(); });
       document.querySelectorAll('.mood-pill').forEach((pill) => pill.addEventListener('click', () => {
         activePill = pill.dataset.pill;
@@ -2004,28 +1963,6 @@
       document.getElementById('clearLocalBtn').addEventListener('click', () => { localTracks = []; updateBadges(); renderCanvas(); });
       document.getElementById('newPlaylistBtn').addEventListener('click', () => document.getElementById('playlistCreateRow').classList.toggle('hidden'));
       document.getElementById('savePlaylistBtn').addEventListener('click', () => { const inp = document.getElementById('playlistNameInput'); if (!inp.value.trim()) return; state.playlists.push({ id: 'pl-' + Date.now(), name: inp.value.trim(), trackIds: [] }); inp.value = ''; document.getElementById('playlistCreateRow').classList.add('hidden'); saveState(); renderPlaylists(); });
-      document.getElementById('trackNotesInput').addEventListener('input', (e) => {
-        if (!currentTrack) return;
-        state.notes[currentTrack.id] = e.target.value;
-        saveState();
-        const parsed = parseLrc(e.target.value);
-        if (parsed.length) {
-          lyricsReqToken++;
-          activeLyrics = { trackId: currentTrack.id, lines: parsed, plain: e.target.value, source: 'notes' };
-          mountLyricsUI();
-          lastLrcIdx = -1;
-          renderTranscript(audioEl.currentTime || 0);
-        } else if (activeLyrics.source === 'notes' || !activeLyrics.lines.length || activeLyrics.trackId !== currentTrack.id) {
-          lyricsReqToken++;
-          activeLyrics = { trackId: currentTrack.id, lines: [], plain: e.target.value.trim(), source: '' };
-          mountLyricsUI();
-          lastLrcIdx = -2;
-          if (!micActive) document.getElementById('liveCaptionBar').textContent = '♪ ' + currentTrack.title;
-        }
-      });
-      const rightPane = document.getElementById('rightPane');
-      ['toggleRightPaneBtn', 'footerQueueBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => { rightPane.classList.toggle('hidden'); rightPane.classList.toggle('flex'); rightPane.classList.toggle('fixed'); rightPane.classList.toggle('inset-y-0'); rightPane.classList.toggle('right-0'); rightPane.classList.toggle('z-40'); }));
-      document.getElementById('clearQueueBtn').addEventListener('click', () => { queue = []; updateBadges(); renderDrawerQueue(); });
       document.getElementById('playPauseBtn').addEventListener('click', togglePlay);
       document.getElementById('mobilePlayBtn').addEventListener('click', togglePlay);
       document.getElementById('nextBtn').addEventListener('click', playNext);
