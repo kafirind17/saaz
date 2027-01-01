@@ -616,7 +616,7 @@
       <div class="flex items-center justify-end gap-2.5 w-full md:w-1/4">
         <div title="Synced with Supabase" class="px-3 py-1.5 rounded-full bg-bgCard border border-purple-500/30 text-xs font-semibold text-purple-300 flex items-center gap-1.5 shrink-0">
           <span data-i18n="totalHitsLabel">Total Hits</span>:
-          <span id="totalHitsValue" class="font-extrabold text-white tabular-nums">231</span>
+          <span id="totalHitsValue" class="font-extrabold text-white tabular-nums">0</span>
         </div>
         <button id="footerQueueBtn" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-xs font-semibold text-purple-200">Transcript</button>
         <input id="volumeBar" type="range" min="0" max="1" step="0.01" value="0.8" class="slider w-20 md:w-24" />
@@ -642,7 +642,6 @@
       const SUPABASE_URL = 'https://bhxklsiwpjrrlfapufpa.supabase.co/rest/v1/';
       const SUPABASE_ANON_KEY = 'sb_publishable_SFs_m2mnYwiNPdYcEGsYEw_DIDw5MLA';
       const SUPABASE_TABLE = 'saaz_stats';
-      const TOTAL_HITS_START = 231;
 
       const APP_NAME = 'saaz_music_player';
       const STORAGE_KEY = 'saaz_state_v9_full';
@@ -774,7 +773,7 @@
           const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
           return {
             lang: raw.lang === 'hi' ? 'hi' : 'en',
-            totalHits: typeof raw.totalHits === 'number' ? Math.max(TOTAL_HITS_START, Math.floor(raw.totalHits)) : TOTAL_HITS_START,
+            totalHits: typeof raw.totalHits === 'number' ? raw.totalHits : 0,
             favorites: Array.isArray(raw.favorites) ? raw.favorites : [],
             playlists: Array.isArray(raw.playlists) && raw.playlists.length ? raw.playlists : [{ id: 'pl-default', name: 'My Playlist', trackIds: [] }],
             notes: raw.notes && typeof raw.notes === 'object' ? raw.notes : {},
@@ -784,7 +783,7 @@
             allowPreviews: Boolean(raw.allowPreviews)
           };
         } catch (e) {
-          return { lang: 'en', totalHits: TOTAL_HITS_START, favorites: [], playlists: [{ id: 'pl-default', name: 'My Playlist', trackIds: [] }], notes: {}, volume: 0.8, shuffle: false, repeatMode: 'off', allowPreviews: false };
+          return { lang: 'en', totalHits: 0, favorites: [], playlists: [{ id: 'pl-default', name: 'My Playlist', trackIds: [] }], notes: {}, volume: 0.8, shuffle: false, repeatMode: 'off', allowPreviews: false };
         }
       }
 
