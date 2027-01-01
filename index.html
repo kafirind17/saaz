@@ -1821,12 +1821,12 @@
           if (combined.length) return combined;
           if (localTracks.length) return localTracks;
           if (state.allowPreviews) return await fetchItunesPreview(s.query, 12);
-          return SAMPLE_TRACKS;
+          return [];
         }));
-        SHELVES.forEach((s, i) => { shelfData[s.id] = results[i] || SAMPLE_TRACKS; });
-        const usingSamples = SHELVES.every((s) => (shelfData[s.id] || []).length && (shelfData[s.id] || []).every((tr) => String(tr.id).startsWith('smp-')));
-        setStatus(usingSamples ? 'Offline Samples (APIs Blocked)' : 'Ready');
-        if (usingSamples) showToast('Catalog APIs blocked — showing optional built-in samples; tap ↻ Retry');
+        SHELVES.forEach((s, i) => { shelfData[s.id] = results[i] || []; });
+        const hasShelf = SHELVES.some((s) => (shelfData[s.id] || []).length);
+        setStatus(hasShelf ? 'Ready' : 'Catalog Unavailable');
+        if (!hasShelf) showToast('Catalog APIs blocked — no demo tracks shown. Tap ↻ Retry, Instant Samples, or add Local MP3.');
         renderCanvas();
       }
 
