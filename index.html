@@ -329,6 +329,77 @@
     </div>
   </div>
 
+  <!-- Submit Track / Community Stream Modal -->
+  <div id="submitTrackModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl bg-bgPanel border border-purple-500/35 p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Add Track / Submit Stream</h3>
+        <button id="subCancelBtn" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <p id="subStatus" class="text-xs text-slate-400">Saves to Supabase <span class="text-purple-300">saaz_tracks</span> (public read) with local browser fallback.</p>
+      <form id="submitTrackForm" class="space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="subTitle" type="text" required placeholder="Song title *" class="px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+          <input id="subArtist" type="text" required placeholder="Artist *" class="px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+          <input id="subAlbum" type="text" placeholder="Album / Collection" class="px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+          <input id="subDuration" type="number" min="0" placeholder="Duration (seconds, optional)" class="px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+        </div>
+        <input id="subStreamUrl" type="url" required placeholder="Direct audio URL (.mp3 / .ogg / .m4a / stream) *" class="w-full px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+        <textarea id="subMirrors" rows="2" placeholder="Optional mirror URLs (one per line)" class="w-full px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white"></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="subArtwork" type="url" placeholder="Cover image URL (optional)" class="px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+          <input id="subExternalUrl" type="url" placeholder="Official / YouTube link (optional)" class="px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="subSubmitBtn" type="submit" class="px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">Save Track</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Playlist / JSON / M3U Importer Modal -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+    <div class="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl bg-bgPanel border border-purple-500/35 p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Import M3U / M3U8 / JSON Playlist</h3>
+        <button id="importCancelBtn" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400">Paste an M3U/M3U8 playlist, JSON track array, or direct audio URLs — or pick a local file. Imported tracks stay in your browser and appear in a dedicated shelf.</p>
+      <input id="importName" type="text" placeholder="Playlist / pack name (optional)" class="w-full px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-white" />
+      <textarea id="importText" rows="8" placeholder="#EXTM3U&#10;#EXTINF:-1,Artist - Title&#10;https://example.com/song.mp3" class="w-full px-3 py-2 rounded-xl bg-bgCard border border-purple-500/20 text-xs text-slate-200 font-mono"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="importPickBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200">Choose .m3u / .json File</button>
+        <div class="flex gap-2">
+          <button id="importApplyBtn" type="button" class="px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">Import Tracks</button>
+        </div>
+      </div>
+      <p id="importStatus" class="text-xs text-purple-300"></p>
+    </div>
+  </div>
+
+  <!-- Stream Failure / YouTube Embed / Official Link Modal -->
+  <div id="streamFallbackModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-bgPanel border border-purple-500/35 p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="min-w-0">
+          <h3 id="fbTitle" class="text-base font-bold text-white truncate">Stream unavailable</h3>
+          <p id="fbArtist" class="text-xs text-slate-400 truncate"></p>
+        </div>
+        <button id="fbCloseBtn" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400">All mirrors failed. Try the official YouTube embed, open the official source, or skip to the next track.</p>
+      <div id="fbEmbedWrap" class="hidden rounded-xl overflow-hidden border border-purple-500/30 bg-black aspect-video">
+        <div id="fbEmbedFrame" class="w-full h-full"></div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a id="fbOfficialLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">Open Official ↗</a>
+        <button id="fbRetryBtn" type="button" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200">↻ Retry Stream</button>
+        <button id="fbNextBtn" type="button" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200">Next Track ⏭</button>
+        <button id="fbDcBtn" type="button" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200">Download Center</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Main App 3-Pane Shell -->
   <div id="mainAppShell" class="flex-1 flex min-h-0 overflow-hidden">
 
@@ -350,6 +421,10 @@
         <button data-nav="search" type="button" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
           <span data-i18n="navSearch">Search</span>
           <span id="searchCountBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400">0</span>
+        </button>
+        <button data-nav="radio" type="button" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
+          <span data-i18n="navRadio">FM / Live Radio</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300">LIVE</span>
         </button>
         <button data-nav="local" type="button" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition">
           <span data-i18n="navLocal">My Local Library</span>
@@ -391,12 +466,15 @@
           + Select Audio Folder
         </button>
         <button id="dcOpenSideBtn" type="button" class="block w-full px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 text-left transition">↓ Open Download Center</button>
+        <button id="sideSubmitBtn" type="button" class="block w-full px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-xs font-semibold text-purple-200 text-left transition">+ Add Track / Submit Stream</button>
+        <button id="sideImportBtn" type="button" class="block w-full px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 text-left transition">⇪ Import M3U / JSON</button>
       </div>
     </aside>
 
     <!-- Hidden File Inputs -->
     <input id="filesInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" multiple class="hidden" />
     <input id="folderInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" webkitdirectory directory multiple class="hidden" />
+    <input id="importFileInput" type="file" accept=".m3u,.m3u8,.json,.txt,text/plain,application/json" class="hidden" />
 
     <!-- Center Main Pane -->
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -415,9 +493,13 @@
               class="w-full min-w-0 px-3.5 sm:px-4 py-2 rounded-full bg-bgCard border border-purple-500/20 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400 transition"
             />
             <select id="searchSourceSelect" aria-label="Search source" class="hidden sm:block px-3 py-2 rounded-full bg-bgCard border border-purple-500/20 text-xs text-slate-200 focus:outline-none focus:border-purple-400">
-              <option value="gh_main" selected>Audius + Archive</option>
+              <option value="gh_main" selected>All Open Sources</option>
               <option value="audius">Audius Only</option>
               <option value="archive">Internet Archive Only</option>
+              <option value="open">Open Catalogs (Wikimedia / Openverse / Jamendo)</option>
+              <option value="sb">Saaz Community (Supabase)</option>
+              <option value="pack">Bulk JSON Packs</option>
+              <option value="fm">FM / Live Radio</option>
               <option value="local">Local MP3 Only</option>
               <option value="itunes">iTunes (30s Preview Only)</option>
             </select>
@@ -460,6 +542,8 @@
               <input id="allowPreviewsToggle" type="checkbox" class="accent-purple-500" />
               <span>Allow 30s Previews</span>
             </label>
+            <button id="submitTrackBtn" type="button" class="px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-xs font-semibold text-purple-200">+ Submit Track</button>
+            <button id="importPlaylistBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200">⇪ Import</button>
             <button id="instantSamplesBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200">Instant Samples</button>
             <button id="retryCatalogBtn" type="button" class="px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-xs font-semibold text-purple-200">↻ Retry</button>
             <span id="statusPill" class="px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-xs font-semibold text-purple-300">
@@ -525,12 +609,13 @@
 
   <!-- Mobile Bottom Navigation Bar -->
   <nav class="md:hidden fixed bottom-[84px] left-0 right-0 z-30 glass border-t border-purple-500/15 px-1.5 py-1.5 flex items-center justify-around">
-    <button data-nav="home" type="button" class="mob-nav px-2 py-1 rounded-lg text-[11px] font-semibold text-purple-300">Discover</button>
-    <button data-nav="search" type="button" class="mob-nav px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300">Search</button>
-    <button data-nav="local" type="button" class="mob-nav px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300">Local</button>
-    <button data-nav="favorites" type="button" class="mob-nav px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300">Liked</button>
-    <button data-nav="queue" type="button" class="mob-nav px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300">Queue</button>
-    <button data-nav="faqs" type="button" class="mob-nav px-2 py-1 rounded-lg text-[11px] font-semibold text-fuchsia-300">FAQs</button>
+    <button data-nav="home" type="button" class="mob-nav px-1.5 py-1 rounded-lg text-[10px] font-semibold text-purple-300">Discover</button>
+    <button data-nav="radio" type="button" class="mob-nav px-1.5 py-1 rounded-lg text-[10px] font-semibold text-fuchsia-300">FM</button>
+    <button data-nav="search" type="button" class="mob-nav px-1.5 py-1 rounded-lg text-[10px] font-semibold text-slate-300">Search</button>
+    <button data-nav="local" type="button" class="mob-nav px-1.5 py-1 rounded-lg text-[10px] font-semibold text-slate-300">Local</button>
+    <button data-nav="favorites" type="button" class="mob-nav px-1.5 py-1 rounded-lg text-[10px] font-semibold text-slate-300">Liked</button>
+    <button data-nav="queue" type="button" class="mob-nav px-1.5 py-1 rounded-lg text-[10px] font-semibold text-slate-300">Queue</button>
+    <button data-nav="faqs" type="button" class="mob-nav px-1.5 py-1 rounded-lg text-[10px] font-semibold text-fuchsia-300">FAQs</button>
   </nav>
 
   <!-- Sticky Bottom Audio Player Bar -->
@@ -590,22 +675,42 @@
       // GitHub Pages: no server proxy, so keep Saavn opt-in only.
       const SAAVN_API_HOSTS = [];
       const IS_GITHUB_PAGES = location.hostname.endsWith('github.io') || location.hostname === 'saaz.live' || location.hostname === 'www.saaz.live';
-      const AUDIUS_HOSTS = [
-        'https://discoveryprovider.audius.co',
-        'https://discoveryprovider2.audius.co',
-        'https://discoveryprovider3.audius.co'
-      ];
 
       // Supabase public Total Hits counter
       const SUPABASE_URL = 'https://bhxklsiwpjrrlfapufpa.supabase.co/rest/v1/';
       const SUPABASE_ANON_KEY = 'sb_publishable_SFs_m2mnYwiNPdYcEGsYEw_DIDw5MLA';
       const SUPABASE_TABLE = 'saaz_stats';
+      const SUPABASE_TRACKS_TABLE = 'saaz_tracks';
+      const SUPABASE_PLAYLISTS_TABLE = 'saaz_playlists';
+      const SUBMITTED_TRACKS_KEY = 'saaz_submitted_tracks_v1';
+      const IMPORTED_TRACKS_KEY = 'saaz_imported_tracks_v1';
       const TOTAL_HITS_START = 447;
 
       const APP_NAME = 'saaz_music_player';
       const STORAGE_KEY = 'saaz_state_v9_full';
       const AUDIO_EXT = /\.(mp3|wav|ogg|m4a|flac|aac)$/i;
+      const AUDIO_FILE_RE = /\.(mp3|wav|ogg|m4a|flac|aac)$/i;
       const LOGO_SRC = './logo.png';
+
+      const LOCAL_IDB_NAME = 'saaz_local_mp3_db';
+      const LOCAL_IDB_STORE = 'files';
+      const PAGE_SIZE = 30;
+      const AUDIUS_HOSTS = [
+        'https://discoveryprovider.audius.co',
+        'https://discoveryprovider2.audius.co',
+        'https://discoveryprovider3.audius.co'
+      ];
+      const RADIO_HOSTS = [
+        'https://de1.api.radio-browser.info',
+        'https://at1.api.radio-browser.info',
+        'https://nl1.api.radio-browser.info'
+      ];
+      const ARCHIVE_GENRE_QUERIES = ['bhajan', 'ghazal', 'folk', 'classical', 'indie', 'podcasts'];
+      const BULK_JSON_PACK_URLS = [
+        './tracks-pack.json',
+        'https://raw.githubusercontent.com/kafirind17/saaz/main/tracks-pack.json',
+        'https://cdn.jsdelivr.net/gh/kafirind17/saaz@main/tracks-pack.json'
+      ];
 
       // ===== 2. ORIGINAL LOGO + INLINE SVG ARTWORK FALLBACK =====
       function saazLogoSvg() {
@@ -645,10 +750,62 @@
         return artFor((track && (track.title + ' ' + track.artist)) || 'Saaz');
       }
 
+      // ===== 2b. UNIFIED TRACK SCHEMA =====
+      // Every adapter must emit: id, title, artist, album, duration, artwork,
+      // streamUrl, mirrors, source, externalUrl (+ videoId for YouTube fallback).
+      function youtubeIdFromUrl(url) {
+        const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : '';
+      }
+      function isPlayableUrl(u) {
+        return /^(https?:|blob:|\/)/i.test(String(u || '').trim());
+      }
+      function normalizeTrack(raw, prefix) {
+        if (!raw || typeof raw !== 'object') return null;
+        const source = String(raw.source || raw.kind || prefix || 'open').toLowerCase();
+        const tag = String(prefix || source);
+        const streamUrl = String(raw.streamUrl || raw.stream_url || raw.audio_url || raw.audio || raw.url_resolved || raw.url || raw.link || '').trim();
+        if (!isPlayableUrl(streamUrl)) return null;
+        let mirrors = [];
+        if (Array.isArray(raw.mirrors)) mirrors = raw.mirrors;
+        else if (raw.mirrors) {
+          try { const p = JSON.parse(raw.mirrors); mirrors = Array.isArray(p) ? p : String(raw.mirrors).split(/[\n,]+/); }
+          catch (e) { mirrors = String(raw.mirrors).split(/[\n,]+/); }
+        }
+        mirrors = mirrors.map((m) => String((m && (m.url || m.link)) || m || '').trim()).filter((m) => isPlayableUrl(m) && m !== streamUrl);
+        const idRaw = raw.id || raw.identifier || raw.trackId || raw.stationuuid || '';
+        const id = idRaw
+          ? (String(idRaw).startsWith(tag + '-') ? String(idRaw) : tag + '-' + String(idRaw))
+          : tag + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const externalUrl = String(raw.externalUrl || raw.external_url || raw.homepage || raw.info_url || '').trim();
+        return {
+          id,
+          title: String(raw.title || raw.name || raw.trackName || 'Untitled').trim(),
+          artist: String(raw.artist || raw.creator || raw.artistName || raw.user || 'Saaz').trim(),
+          album: String(raw.album || raw.collection || (source === 'fm' ? 'Live Radio' : 'Saaz • Full Songs')).trim(),
+          duration: Math.max(0, Math.round(Number(raw.duration || raw.length || 0) || 0)),
+          artwork: String(raw.artwork || raw.art || raw.cover || raw.favicon || raw.thumbnail || '').trim(),
+          streamUrl,
+          mirrors,
+          source,
+          externalUrl,
+          videoId: String(raw.videoId || raw.video_id || raw.youtube || '').trim() || youtubeIdFromUrl(externalUrl)
+        };
+      }
+      function readJsonKey(key) {
+        try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; }
+        catch (e) { return []; }
+      }
+      function dedupeTracks(list) {
+        const seen = new Set();
+        return (list || []).filter((tr) => tr && tr.id && !seen.has(tr.id) && seen.add(tr.id));
+      }
+
       // ===== 3. I18N =====
       const I18N = {
         en: {
           brandTagline: 'Full Songs • Free • Ad-Free', navDiscover: 'Discover', navSearch: 'Search',
+          navRadio: 'FM / Live Radio',
           navLocal: 'My Local Library', navFavorites: 'Favorites', navQueue: 'Queue', navFaqs: 'FAQs',
           playlistsLabel: 'Playlists', newPlaylist: '+ New', addBtn: 'Add',
           pickFiles: '+ Select MP3 Files', pickFolder: '+ Select Audio Folder',
@@ -685,6 +842,7 @@
         },
         hi: {
           brandTagline: 'पूरे गाने • मुफ्त • विज्ञापन-रहित', navDiscover: 'डिस्कवर', navSearch: 'खोजें',
+          navRadio: 'एफ़एम / लाइव रेडियो',
           navLocal: 'मेरी लोकल लाइब्रेरी', navFavorites: 'पसंदीदा', navQueue: 'कतार', navFaqs: 'सवाल-जवाब',
           playlistsLabel: 'प्लेलिस्ट', newPlaylist: '+ नई', addBtn: 'जोड़ें',
           pickFiles: '+ MP3 फ़ाइलें चुनें', pickFolder: '+ ऑडियो फ़ोल्डर चुनें',
@@ -714,11 +872,19 @@
 
       // ===== 4. SHELVES (ALL MAJOR SINGERS + GLOBAL) =====
       const SHELVES = [
-        { id: 'arijit', title: 'Arijit Singh — Full Hits', query: 'Arijit Singh' },
-        { id: 'diljit', title: 'Diljit Dosanjh — Punjabi Hits', query: 'Diljit Dosanjh' },
-        { id: 'sidhu', title: 'Sidhu Moosewala — Anthems', query: 'Sidhu Moosewala' },
-        { id: 'bollywood', title: 'Bollywood & Classics (Shreya, Atif, KK, Kishore)', query: 'Bollywood Hindi Hits' },
-        { id: 'global', title: 'Global & Indie Full Streams', query: 'Coldplay' }
+        { id: 'arijit', title: 'Arijit Singh — Full Hits', query: 'Arijit Singh', kind: 'music' },
+        { id: 'diljit', title: 'Diljit Dosanjh — Punjabi Hits', query: 'Diljit Dosanjh', kind: 'music' },
+        { id: 'sidhu', title: 'Sidhu Moosewala — Anthems', query: 'Sidhu Moosewala', kind: 'music' },
+        { id: 'bollywood', title: 'Bollywood & Classics (Shreya, Atif, KK, Kishore)', query: 'Bollywood Hindi Hits', kind: 'music' },
+        { id: 'global', title: 'Global & Indie Full Streams', query: 'Coldplay', kind: 'music' },
+        { id: 'sb', title: 'Saaz Community (Supabase)', query: '', kind: 'sb' },
+        { id: 'pack', title: 'Bulk JSON Packs', query: '', kind: 'pack' },
+        { id: 'open', title: 'Open Catalogs • Bhajan, Ghazal, Folk, Classical, Indie', query: 'bhajan ghazal classical folk', kind: 'open' },
+        { id: 'radio_hindi', title: 'FM • Hindi & Bollywood Live', query: 'hindi|bollywood', kind: 'radio' },
+        { id: 'radio_devotional', title: 'FM • Devotional, Bhajan & Aarti', query: 'bhajan|devotional', kind: 'radio' },
+        { id: 'radio_regional', title: 'FM • Punjabi, Regional & Folk', query: 'punjabi|folk', kind: 'radio' },
+        { id: 'radio_classical', title: 'FM • Classical & Ghazal', query: 'classical|ghazal', kind: 'radio' },
+        { id: 'radio_global', title: 'FM • Global Live Stations', query: 'pop|jazz', kind: 'radio' }
       ];
 
       const SAMPLE_TRACKS = [
@@ -748,11 +914,17 @@
 
       const state = loadState();
       let localTracks = [];
+      let communityTracks = [];
+      let bulkTracks = [];
+      let importedTracks = [];
+      let radioTracks = [];
       let shelfData = {};
+      const trackIndex = new Map();
       let searchResults = [];
       let searchBusy = false;
       let lastSearchQuery = '';
       let searchPage = 1;
+      let renderLimit = PAGE_SIZE;
       let queue = [];
       let currentTrack = null;
       let isPlaying = false;
@@ -760,6 +932,22 @@
       let activePill = '';
       let activePlaylistId = null;
       let skipAttempts = 0;
+      let sbCatalogTried = false;
+      let radioLoaded = false;
+      let activeMirrors = [];
+      let activeMirrorIdx = 0;
+      let playAttemptToken = 0;
+      let streamFallbackTrack = null;
+
+      function rebuildTrackIndex() {
+        trackIndex.clear();
+        const pools = [
+          currentTrack, ...localTracks, ...communityTracks, ...bulkTracks, ...importedTracks,
+          ...radioTracks, ...searchResults, ...Object.values(shelfData).flat(),
+          ...state.favorites, ...SAMPLE_TRACKS
+        ];
+        pools.forEach((tr) => { if (tr && tr.id) trackIndex.set(String(tr.id), tr); });
+      }
 
       const audioEl = document.getElementById('audioEl');
       let toastTimer = null;
@@ -893,9 +1081,9 @@
             return rawList.map((item) => {
               const dl = pickBestSaavnUrl(item.downloadUrl || item.download_url);
               const imgArr = item.image || [];
-              const art = (imgArr[imgArr.length - 1] && (imgArr[imgArr.length - 1].link || imgArr[imgArr.length - 1].url)) || safeArt({ title: item.name || item.title, artist: item.primaryArtists || 'Saaz' });
+              const art = (imgArr[imgArr.length - 1] && (imgArr[imgArr.length - 1].link || imgArr[imgArr.length - 1].url)) || '';
               const artists = (item.artists && item.artists.primary && item.artists.primary.map((a) => a.name).join(', ')) || item.primaryArtists || item.subtitle || 'Artist';
-              return {
+              return normalizeTrack({
                 id: 'js-' + (item.id || Math.random().toString(36).slice(2)),
                 title: (item.name || item.title || 'Untitled').replace(/&quot;/g, '"').replace(/&amp;/g, '&'),
                 artist: String(artists).replace(/&quot;/g, '"').replace(/&amp;/g, '&'),
@@ -903,62 +1091,487 @@
                 artwork: art,
                 streamUrl: dl,
                 source: 'jiosaavn'
-              };
-            }).filter((tr) => tr.streamUrl);
+              }, 'js');
+            }).filter(Boolean);
           } catch (e) { clearTimeout(timer); }
         }
         return [];
       }
 
+      // Audius: query multiple discovery hosts in parallel and merge results.
       async function fetchAudius(query, limit) {
-        const params = new URLSearchParams({ app_name: APP_NAME, limit: String(limit || 20) });
+        const cap = limit || 20;
+        const params = new URLSearchParams({ app_name: APP_NAME, limit: String(Math.min(cap, 40)) });
         if (query && query.trim()) params.set('query', query.trim());
-        for (const host of AUDIUS_HOSTS) {
+        const ep = query && query.trim() ? '/v1/tracks/search' : '/v1/tracks/trending';
+        const batches = await Promise.all(AUDIUS_HOSTS.map(async (host) => {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 4500);
           try {
-            const ep = query && query.trim() ? '/v1/tracks/search' : '/v1/tracks/trending';
             const res = await fetch(host + ep + '?' + params.toString(), { signal: ctrl.signal });
             clearTimeout(timer);
-            if (!res.ok) continue;
+            if (!res.ok) return [];
             const json = await res.json();
-            if (Array.isArray(json && json.data) && json.data.length) {
-              return json.data.map((item) => ({
-                id: 'aud-' + item.id,
-                title: item.title || 'Untitled',
-                artist: (item.user && (item.user.name || item.user.handle)) || 'Indie Artist',
-                duration: item.duration || 0,
-                artwork: (item.artwork && (item.artwork['480x480'] || item.artwork['150x150'])) || artFor(item.title || 'Audius'),
-                streamUrl: host + '/v1/tracks/' + item.id + '/stream?app_name=' + APP_NAME,
-                mirrors: AUDIUS_HOSTS.map((h) => h + '/v1/tracks/' + item.id + '/stream?app_name=' + APP_NAME),
-                source: 'audius'
-              }));
-            }
-          } catch (e) { clearTimeout(timer); }
+            return (Array.isArray(json && json.data) ? json.data : []).map((item) => normalizeTrack({
+              id: 'aud-' + item.id,
+              title: item.title || 'Untitled',
+              artist: (item.user && (item.user.name || item.user.handle)) || 'Indie Artist',
+              album: 'Audius • ' + ((item.user && item.user.name) || 'Independent'),
+              duration: item.duration || 0,
+              artwork: (item.artwork && (item.artwork['480x480'] || item.artwork['150x150'])) || '',
+              streamUrl: host + '/v1/tracks/' + item.id + '/stream?app_name=' + APP_NAME,
+              mirrors: AUDIUS_HOSTS.map((h) => h + '/v1/tracks/' + item.id + '/stream?app_name=' + APP_NAME),
+              externalUrl: item.user && item.user.handle ? 'https://audius.co/' + item.user.handle + '/' + (item.slug || item.id) : '',
+              source: 'audius'
+            }, 'aud'));
+          } catch (e) { clearTimeout(timer); return []; }
+        }));
+        return dedupeTracks(batches.flat()).filter(Boolean).slice(0, cap * 2);
+      }
+
+      // Internet Archive: pick real .mp3/.ogg/.m4a files from the metadata API.
+      async function archiveFilesFor(identifier) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        try {
+          const res = await fetch('https://archive.org/metadata/' + encodeURIComponent(identifier), { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return null;
+          const meta = await res.json();
+          const files = ((meta && meta.files) || []).filter((f) => f && f.name && AUDIO_FILE_RE.test(f.name));
+          if (!files.length) return null;
+          const score = (f) => (/\.mp3$/i.test(f.name) ? 100 : /\.ogg$/i.test(f.name) ? 70 : /\.m4a$/i.test(f.name) ? 60 : 20)
+            + (f.source === 'original' ? 15 : 0) + (Number(f.size) > 400000 ? 5 : 0);
+          files.sort((a, b) => score(b) - score(a));
+          const best = files[0];
+          const mirrors = files.slice(0, 4).map((f) => 'https://archive.org/download/' + encodeURIComponent(identifier) + '/' + encodeURIComponent(f.name));
+          return {
+            streamUrl: mirrors[0],
+            mirrors: mirrors.slice(1),
+            duration: Math.max(0, Math.round(Number(best.length) || Number(best.size) / 16000 || 0)),
+            title: (meta.metadata && meta.metadata.title) || identifier,
+            album: (meta.metadata && meta.metadata.collection) || 'Internet Archive',
+            externalUrl: 'https://archive.org/details/' + encodeURIComponent(identifier)
+          };
+        } catch (e) { clearTimeout(timer); return null; }
+      }
+      async function archiveSearchDocs(query, rows) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const q = encodeURIComponent('(' + query + ') AND mediatype:audio');
+          const res = await fetch('https://archive.org/advancedsearch.php?q=' + q +
+            '&fl[]=identifier,title,creator,year&sort[]=downloads+desc&rows=' + (rows || 12) + '&page=1&output=json', { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return [];
+          const data = await res.json();
+          return (data && data.response && data.response.docs) || [];
+        } catch (e) { clearTimeout(timer); return []; }
+      }
+      async function docsToArchiveTracks(docs, limit) {
+        const picked = docs.filter((d) => d && d.identifier).slice(0, Math.min(limit || 10, 12));
+        const resolved = await Promise.all(picked.map(async (d) => {
+          const info = await archiveFilesFor(d.identifier);
+          if (!info) return null;
+          return normalizeTrack({
+            id: 'arc-' + d.identifier,
+            title: Array.isArray(d.title) ? d.title[0] : (d.title || info.title),
+            artist: Array.isArray(d.creator) ? d.creator[0] : (d.creator || 'Archive Audio'),
+            album: info.album,
+            duration: info.duration,
+            artwork: 'https://archive.org/services/img/' + encodeURIComponent(d.identifier),
+            streamUrl: info.streamUrl,
+            mirrors: info.mirrors,
+            externalUrl: info.externalUrl,
+            source: 'archive'
+          }, 'arc');
+        }));
+        return resolved.filter(Boolean);
+      }
+      async function fetchArchive(query, limit) {
+        const docs = await archiveSearchDocs(query || 'indian music', limit || 10);
+        return docsToArchiveTracks(docs, limit || 10);
+      }
+      async function fetchArchiveMulti(queries, limit) {
+        const list = (queries && queries.length ? queries : ARCHIVE_GENRE_QUERIES).slice(0, 6);
+        const batches = await Promise.all(list.map((q) => archiveSearchDocs(q, 6)));
+        const seen = new Set();
+        const docs = batches.flat().filter((d) => d && d.identifier && !seen.has(d.identifier) && seen.add(d.identifier));
+        return docsToArchiveTracks(docs, limit || 18);
+      }
+
+      // FM / Live Radio: RadioBrowser multi-host, genre tags or station name.
+      async function radioQueryOnce(host, term, byName, limit) {
+        const params = new URLSearchParams({ hidebroken: 'true', order: 'votes', reverse: 'true', limit: String(limit || 20) });
+        if (byName) params.set('name', term);
+        else params.set('tag', term);
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 4500);
+        try {
+          const res = await fetch(host + '/json/stations/search?' + params.toString(), { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return [];
+          const rows = await res.json();
+          return (Array.isArray(rows) ? rows : []).map((s) => normalizeTrack({
+            id: 'fm-' + (s.stationuuid || s.name),
+            title: s.name,
+            artist: (s.country || 'Live') + (s.state ? ' • ' + s.state : ''),
+            album: 'Live Radio' + (s.tags ? ' • ' + String(s.tags).split(',')[0] : ''),
+            artwork: s.favicon || '',
+            streamUrl: s.url_resolved || s.url,
+            mirrors: s.url && s.url !== s.url_resolved ? [s.url] : [],
+            externalUrl: s.homepage || '',
+            source: 'fm'
+          }, 'fm'));
+        } catch (e) { clearTimeout(timer); return []; }
+      }
+      async function fetchRadio(query, limit) {
+        const cap = limit || 20;
+        const terms = String(query || 'hindi|bollywood').split('|').map((s) => s.trim()).filter(Boolean).slice(0, 3);
+        for (const host of RADIO_HOSTS) {
+          const batches = await Promise.all(terms.map(async (term) => {
+            let rows = await radioQueryOnce(host, term, false, cap);
+            if (!rows.length) rows = await radioQueryOnce(host, term, true, cap);
+            return rows;
+          }));
+          const urls = new Set();
+          const merged = dedupeTracks(batches.flat()).filter((tr) => {
+            const key = tr.streamUrl;
+            if (urls.has(key)) return false;
+            urls.add(key); return true;
+          });
+          if (merged.length) return merged.slice(0, cap * 2);
         }
         return [];
       }
 
-      async function fetchArchive(query, limit) {
+      // Optional CC / open audio catalog adapters (same unified schema).
+      async function fetchWikimedia(query, limit) {
+        const params = new URLSearchParams({
+          action: 'query', generator: 'search', gsrsearch: 'filetype:audio ' + (query || 'music'),
+          gsrnamespace: '6', gsrlimit: String(limit || 12), prop: 'imageinfo',
+          iiprop: 'url|mime|size', format: 'json', origin: '*'
+        });
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 5000);
         try {
-          const q = encodeURIComponent((query || 'indian music') + ' mediatype:audio');
-          const res = await fetch('https://archive.org/advancedsearch.php?q=' + q + '&fl[]=identifier,title,creator&rows=' + (limit || 12) + '&output=json', { signal: ctrl.signal });
+          const res = await fetch('https://commons.wikimedia.org/w/api.php?' + params.toString(), { signal: ctrl.signal });
           clearTimeout(timer);
           if (!res.ok) return [];
           const data = await res.json();
-          const docs = (data && data.response && data.response.docs) || [];
-          return docs.filter((d) => d.identifier).map((d) => ({
-            id: 'arc-' + d.identifier,
-            title: Array.isArray(d.title) ? d.title[0] : (d.title || d.identifier),
-            artist: Array.isArray(d.creator) ? d.creator[0] : (d.creator || 'Archive Audio'),
-            duration: 0,
-            artwork: 'https://archive.org/services/img/' + d.identifier,
-            streamUrl: 'https://archive.org/download/' + d.identifier + '/' + d.identifier + '.mp3',
-            source: 'archive'
-          }));
+          const pages = (data && data.query && data.query.pages) || {};
+          return Object.values(pages).map((p) => {
+            const info = p.imageinfo && p.imageinfo[0];
+            if (!info || !/^audio\//i.test(info.mime || '') || !isPlayableUrl(info.url)) return null;
+            return normalizeTrack({
+              id: 'wm-' + p.pageid,
+              title: String(p.title || '').replace(/^File:/i, '').replace(/\.(ogg|oga|wav|mp3|flac|m4a)$/i, ''),
+              artist: 'Wikimedia Commons',
+              album: 'Open CC Audio',
+              artwork: '',
+              streamUrl: info.url,
+              externalUrl: info.descriptionurl || '',
+              source: 'open'
+            }, 'wm');
+          }).filter(Boolean);
         } catch (e) { clearTimeout(timer); return []; }
+      }
+      async function fetchOpenverse(query, limit) {
+        const params = new URLSearchParams({ q: query || 'music', page_size: String(limit || 15), license_type: 'commercial' });
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const res = await fetch('https://api.openverse.org/v1/audio/?' + params.toString(), { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return [];
+          const data = await res.json();
+          return ((data && data.results) || []).map((it) => normalizeTrack({
+            id: 'ov-' + (it.id || it.url),
+            title: it.title || 'Open Audio',
+            artist: (it.creator && it.creator.name) || it.source || 'Openverse',
+            album: 'Openverse • CC',
+            duration: Number(it.duration) || 0,
+            artwork: it.thumbnail || '',
+            streamUrl: it.url || it.audio_set,
+            externalUrl: it.foreign_landing_url || '',
+            source: 'open'
+          }, 'ov'));
+        } catch (e) { clearTimeout(timer); return []; }
+      }
+      async function fetchJamendo(query, limit) {
+        const clientId = window.SAAZ_JAMENDO_CLIENT_ID;
+        if (!clientId) return [];
+        const params = new URLSearchParams({ client_id: clientId, format: 'json', limit: String(limit || 15), search: query || 'indie' });
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const res = await fetch('https://api.jamendo.com/v3.0/tracks/?' + params.toString(), { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return [];
+          const data = await res.json();
+          return ((data && data.results) || []).map((it) => normalizeTrack({
+            id: 'jm-' + it.id,
+            title: it.name,
+            artist: it.artist_name,
+            album: it.album_name || 'Jamendo',
+            duration: Number(it.duration) || 0,
+            artwork: it.image || '',
+            streamUrl: it.audio,
+            externalUrl: it.shareurl || '',
+            source: 'open'
+          }, 'jm'));
+        } catch (e) { clearTimeout(timer); return []; }
+      }
+      async function fetchOpenCatalogs(query, limit) {
+        const batches = await Promise.all([
+          fetchWikimedia(query, limit || 12),
+          fetchOpenverse(query, limit || 12),
+          fetchJamendo(query, limit || 12)
+        ]);
+        return dedupeTracks(batches.flat()).slice(0, (limit || 24) * 2);
+      }
+
+      // ===== 6b. SUPABASE COMMUNITY CATALOG =====
+      async function sbGet(table, params) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const res = await fetch(SUPABASE_URL + table + (params || ''), { headers: sbHeaders(), signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (e) { clearTimeout(timer); return null; }
+      }
+      async function fetchSupabaseTracks(query, limit) {
+        let params = '?select=*&limit=' + (limit || 100);
+        if (query && query.trim()) {
+          const q = query.trim().replace(/[%*,()]/g, ' ');
+          params += '&or=' + encodeURIComponent('title.ilike.%' + q + '%,artist.ilike.%' + q + '%,album.ilike.%' + q + '%');
+        }
+        let rows = await sbGet(SUPABASE_TRACKS_TABLE, params);
+        if (!Array.isArray(rows)) rows = await sbGet(SUPABASE_TRACKS_TABLE, '?select=*&limit=' + (limit || 100));
+        if (!Array.isArray(rows)) return [];
+        return rows.map((r) => normalizeTrack(Object.assign({}, r, { id: 'sb-' + r.id, source: 'sb' }), 'sb')).filter(Boolean);
+      }
+      async function fetchSupabasePlaylists() {
+        const rows = await sbGet(SUPABASE_PLAYLISTS_TABLE, '?select=*&limit=30');
+        if (!Array.isArray(rows)) return [];
+        const out = [];
+        rows.forEach((pl) => {
+          let arr = pl.tracks;
+          if (typeof arr === 'string') { try { arr = JSON.parse(arr); } catch (e) { arr = []; } }
+          if (!Array.isArray(arr)) return;
+          arr.forEach((tr, i) => {
+            const t = normalizeTrack(Object.assign({}, tr, { id: 'sbpl-' + pl.id + '-' + i, source: 'sb' }), 'sb');
+            if (t) out.push(t);
+          });
+        });
+        return out;
+      }
+      async function loadCommunityCatalog() {
+        if (sbCatalogTried) return communityTracks;
+        sbCatalogTried = true;
+        const [tracks, fromPlaylists] = await Promise.all([
+          fetchSupabaseTracks('', 100), fetchSupabasePlaylists()
+        ]);
+        const localSaved = readJsonKey(SUBMITTED_TRACKS_KEY).map((r) => normalizeTrack(r, 'sb')).filter(Boolean);
+        communityTracks = dedupeTracks(tracks.concat(fromPlaylists, localSaved));
+        shelfData.sb = communityTracks.slice();
+        rebuildTrackIndex();
+        return communityTracks;
+      }
+      async function submitCommunityTrack(ev) {
+        ev.preventDefault();
+        const title = $('subTitle').value.trim();
+        const artist = $('subArtist').value.trim();
+        const streamUrl = $('subStreamUrl').value.trim();
+        if (!title || !artist || !/^https?:\/\//i.test(streamUrl)) {
+          showToast('Enter title, artist and a valid http(s) audio URL'); return;
+        }
+        const mirrors = $('subMirrors').value.split(/[\n,]+/).map((s) => s.trim()).filter((s) => /^https?:\/\//i.test(s));
+        const raw = {
+          title, artist,
+          album: $('subAlbum').value.trim() || 'Saaz Community',
+          duration: Number($('subDuration').value) || 0,
+          artwork: $('subArtwork').value.trim(),
+          stream_url: streamUrl,
+          mirrors,
+          external_url: $('subExternalUrl').value.trim(),
+          source: 'sb'
+        };
+        $('subSubmitBtn').disabled = true;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6000);
+        let res = null, savedRemote = false;
+        try {
+          res = await fetch(SUPABASE_URL + SUPABASE_TRACKS_TABLE, {
+            method: 'POST', headers: sbHeaders({ Prefer: 'return=representation' }),
+            body: JSON.stringify(raw), signal: ctrl.signal
+          });
+          clearTimeout(timer); savedRemote = res.ok;
+        } catch (e) { clearTimeout(timer); }
+        $('subSubmitBtn').disabled = false;
+        let rowId = Date.now();
+        if (savedRemote) {
+          const rows = await res.json().catch(() => []);
+          if (Array.isArray(rows) && rows[0] && rows[0].id) rowId = rows[0].id;
+        }
+        const track = normalizeTrack(Object.assign({}, raw, { id: 'sb-' + rowId, mirrors: JSON.stringify(mirrors) }), 'sb');
+        if (!track) { showToast('Could not add track'); return; }
+        if (!savedRemote) {
+          const saved = readJsonKey(SUBMITTED_TRACKS_KEY);
+          saved.unshift(track);
+          try { localStorage.setItem(SUBMITTED_TRACKS_KEY, JSON.stringify(saved.slice(0, 200))); } catch (e) {}
+        }
+        communityTracks.unshift(track);
+        shelfData.sb = communityTracks.slice();
+        rebuildTrackIndex();
+        closeModal('submitTrackModal');
+        $('submitTrackForm').reset();
+        activeNav = 'home'; activePill = ''; renderLimit = PAGE_SIZE;
+        renderCanvas();
+        showToast(savedRemote ? 'Track saved to Supabase & added to shelves' : 'Track saved locally (run supabase_setup.sql for shared catalog)');
+      }
+
+      // ===== 6c. BULK JSON PACKS & PLAYLIST IMPORTERS =====
+      function parseBulkJson(data, label) {
+        const arr = Array.isArray(data) ? data : (Array.isArray(data && data.tracks) ? data.tracks : []);
+        return arr.map((raw, i) => normalizeTrack(Object.assign({}, raw, {
+          source: raw.source || 'pack',
+          id: raw.id || ('pack-' + (label || 'json') + '-' + i)
+        }), 'pack')).filter(Boolean);
+      }
+      async function loadBulkJsonCatalogs(urls) {
+        const list = urls && urls.length ? urls : BULK_JSON_PACK_URLS;
+        const batches = await Promise.all(list.map(async (u) => {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          try {
+            const res = await fetch(u, { signal: ctrl.signal, cache: 'no-cache' });
+            clearTimeout(timer);
+            if (!res.ok) return [];
+            return parseBulkJson(await res.json(), u);
+          } catch (e) { clearTimeout(timer); return []; }
+        }));
+        bulkTracks = dedupeTracks(batches.flat());
+        shelfData.pack = bulkTracks.slice();
+        rebuildTrackIndex();
+        return bulkTracks;
+      }
+      function parsePlaylistText(text, name) {
+        const str = String(text || '').trim();
+        if (!str) return [];
+        if (str[0] === '{' || str[0] === '[') {
+          try { return parseBulkJson(JSON.parse(str), name || 'import'); } catch (e) {}
+        }
+        const label = String(name || 'Imported').trim();
+        const out = [];
+        let pending = '';
+        str.split(/\r?\n/).forEach((lineRaw, i) => {
+          const line = lineRaw.trim();
+          if (/^#EXTINF:/i.test(line)) pending = line.replace(/^#EXTINF:[^,]*,?/i, '').trim();
+          else if (line.startsWith('#')) return;
+          else if (isPlayableUrl(line)) {
+            let title = pending || ('Track ' + (out.length + 1));
+            let artist = label;
+            const m = title.match(/^(.+?)\s+-\s+(.+)$/);
+            if (m) { artist = m[1].trim(); title = m[2].trim(); }
+            out.push(normalizeTrack({
+              id: 'imp-' + label.replace(/\W+/g, '') + '-' + i,
+              title, artist, album: label,
+              streamUrl: line,
+              externalUrl: /\.m3u8($|\?)/i.test(line) ? line : '',
+              source: 'import'
+            }, 'imp'));
+            pending = '';
+          }
+        });
+        return out.filter(Boolean);
+      }
+      function saveImportedTracks(tracks) {
+        const seen = new Set(importedTracks.map((tr) => tr.id));
+        const fresh = tracks.filter((tr) => !seen.has(tr.id));
+        importedTracks = fresh.concat(importedTracks);
+        const saved = readJsonKey(IMPORTED_TRACKS_KEY).concat(fresh);
+        try { localStorage.setItem(IMPORTED_TRACKS_KEY, JSON.stringify(saved.slice(0, 300))); } catch (e) {}
+        shelfData.__imported = importedTracks.slice();
+        rebuildTrackIndex();
+        return fresh.length;
+      }
+      function applyImport() {
+        const label = $('importName').value.trim() || 'Imported Playlist';
+        const parsed = parsePlaylistText($('importText').value, label);
+        if (!parsed.length) { $('importStatus').textContent = 'No playable URLs or tracks found.'; return; }
+        const added = saveImportedTracks(parsed);
+        const hls = parsed.some((tr) => /\.m3u8($|\?)/i.test(tr.streamUrl));
+        closeModal('importModal');
+        $('importText').value = ''; $('importName').value = ''; $('importStatus').textContent = '';
+        activeNav = 'home'; activePill = ''; renderLimit = PAGE_SIZE;
+        renderCanvas();
+        showToast('Imported ' + added + ' track(s)' + (hls ? ' — HLS streams may need "Open Official"' : ''));
+      }
+
+      // ===== 6d. INDEXEDDB LOCAL MP3 PERSISTENCE =====
+      function idbOpen() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+          const req = indexedDB.open(LOCAL_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(LOCAL_IDB_STORE)) db.createObjectStore(LOCAL_IDB_STORE, { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function idbPutEntries(entries) {
+        const db = await idbOpen();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(LOCAL_IDB_STORE, 'readwrite');
+          const store = tx.objectStore(LOCAL_IDB_STORE);
+          entries.forEach((e) => store.put(e));
+          tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      }
+      async function idbGetAllEntries() {
+        const db = await idbOpen();
+        const rows = await new Promise((resolve, reject) => {
+          const req = db.transaction(LOCAL_IDB_STORE, 'readonly').objectStore(LOCAL_IDB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return rows;
+      }
+      async function idbClearEntries() {
+        const db = await idbOpen();
+        await new Promise((resolve, reject) => {
+          const req = db.transaction(LOCAL_IDB_STORE, 'readwrite').objectStore(LOCAL_IDB_STORE).clear();
+          req.onsuccess = resolve; req.onerror = () => reject(req.error);
+        });
+        db.close();
+      }
+      async function restoreLocalLibrary() {
+        try {
+          const rows = await idbGetAllEntries();
+          if (!rows.length) return;
+          const restored = rows.filter((r) => r && r.file).map((r) => ({
+            id: r.id,
+            title: String(r.title || r.name || 'Local MP3').replace(AUDIO_EXT, ''),
+            artist: 'Local MP3',
+            album: 'My Local Library',
+            duration: 0,
+            artwork: artFor(r.name || r.title || 'Local'),
+            streamUrl: URL.createObjectURL(r.file),
+            mirrors: [],
+            source: 'local',
+            externalUrl: ''
+          }));
+          const seen = new Set(localTracks.map((tr) => tr.id));
+          localTracks = restored.concat(localTracks).filter((tr) => !seen.has(tr.id) || seen.add(tr.id));
+          rebuildTrackIndex(); updateBadges(); renderCanvas();
+        } catch (e) { /* private browsing / no IndexedDB */ }
       }
 
       async function fetchItunesPreview(query, limit) {
@@ -969,17 +1582,50 @@
           clearTimeout(timer);
           if (!res.ok) return [];
           const data = await res.json();
-          return ((data && data.results) || []).filter((it) => it.previewUrl).map((it) => ({
+          return ((data && data.results) || []).filter((it) => it.previewUrl).map((it) => normalizeTrack({
             id: 'it-' + it.trackId, title: it.trackName || 'Untitled', artist: it.artistName || 'Artist',
-            duration: 30, artwork: (it.artworkUrl100 || '').replace('100x100bb', '400x400bb'),
+            album: 'iTunes Preview', duration: 30,
+            artwork: (it.artworkUrl100 || '').replace('100x100bb', '400x400bb'),
             streamUrl: it.previewUrl, source: 'preview'
-          }));
+          }, 'it'));
         } catch (e) { clearTimeout(timer); return []; }
       }
 
-      // ===== 7. PLAYBACK =====
+      // ===== 7. PLAYBACK (MIRROR -> QUEUE -> YOUTUBE / OFFICIAL FALLBACK) =====
+      function showStreamFallback(track) {
+        if (!track) return;
+        streamFallbackTrack = track;
+        $('fbTitle').textContent = track.title || 'Stream unavailable';
+        $('fbArtist').textContent = track.artist || '';
+        const vid = track.videoId || youtubeIdFromUrl(track.externalUrl);
+        const wrap = $('fbEmbedWrap'), frame = $('fbEmbedFrame');
+        if (vid) {
+          frame.innerHTML = '<iframe class="w-full h-full" src="https://www.youtube.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&rel=0" title="' + escXml(track.title || 'YouTube Player') + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+          wrap.classList.remove('hidden');
+        } else { frame.innerHTML = ''; wrap.classList.add('hidden'); }
+        const link = $('fbOfficialLink');
+        if (track.externalUrl && isPlayableUrl(track.externalUrl)) { link.href = track.externalUrl; link.classList.remove('hidden'); }
+        else link.classList.add('hidden');
+        $('streamFallbackModal').classList.remove('hidden');
+        showToast('Stream blocked — try YouTube or the official link');
+      }
+      function handleAllMirrorsFailed(track) {
+        if (skipAttempts < 3 && queue.length > 1) {
+          skipAttempts++;
+          showToast('Mirror failed — trying next track...');
+          playNext();
+          return;
+        }
+        skipAttempts = 0;
+        showStreamFallback(track);
+      }
       async function playTrack(track) {
         if (!track) return;
+        playAttemptToken++;
+        const myToken = playAttemptToken;
+        streamFallbackTrack = null;
+        $('streamFallbackModal').classList.add('hidden');
+        $('fbEmbedFrame').innerHTML = '';
         currentTrack = track;
         userPaused = false; resumePending = false; clearResumeTimers();
         switchingTrack = true;
@@ -990,52 +1636,70 @@
         updatePlayerUI(); loadLyricsForTrack(track); renderCanvas();
 
         const candidates = [];
-        if (Array.isArray(track.mirrors) && track.mirrors.length) candidates.push(...track.mirrors);
-        if (track.streamUrl && !candidates.includes(track.streamUrl)) candidates.unshift(track.streamUrl);
+        if (track.streamUrl) candidates.push(track.streamUrl);
+        if (Array.isArray(track.mirrors)) candidates.push(...track.mirrors);
+        activeMirrors = Array.from(new Set(candidates));
+        activeMirrorIdx = 0;
 
-        for (let i = 0; i < candidates.length; i++) {
+        for (let i = 0; i < activeMirrors.length; i++) {
+          if (myToken !== playAttemptToken) return;
+          activeMirrorIdx = i;
+          switchingTrack = true;
           try {
-            audioEl.src = candidates[i];
+            audioEl.src = activeMirrors[i];
             audioEl.volume = Number(document.getElementById('volumeBar').value);
             await audioEl.play();
             switchingTrack = false;
             isPlaying = true; skipAttempts = 0;
-            setStatus(track.source === 'preview' ? '30s Preview' : t().availableHere);
+            setStatus(track.source === 'preview' ? '30s Preview' : (track.source === 'fm' ? 'Live FM' : t().availableHere));
             updatePlayerUI(); return;
           } catch (e) {}
         }
 
+        if (myToken !== playAttemptToken) return;
         switchingTrack = false;
         isPlaying = false; updatePlayerUI();
-        if (skipAttempts < 3 && queue.length > 1) { skipAttempts++; showToast('Mirror failed — trying next track...'); playNext(); }
-        else showToast('Stream blocked — try another track or Local MP3');
+        handleAllMirrorsFailed(track);
       }
 
       async function runSearch(query, append) {
         const q = (query || '').trim();
         if (!q || searchBusy) return;
-        if (!append) { lastSearchQuery = q; searchPage = 1; searchResults = []; }
+        if (!append) { lastSearchQuery = q; searchPage = 1; searchResults = []; renderLimit = PAGE_SIZE; }
         searchBusy = true; activeNav = 'search'; renderCanvas();
         setStatus('Searching Full Songs...');
 
         const mode = document.getElementById('searchSourceSelect').value;
         const allowPreviews = document.getElementById('allowPreviewsToggle').checked;
+        const qLow = q.toLowerCase();
+        const filterLocal = (arr) => arr.filter((tr) => (String(tr.title) + ' ' + String(tr.artist) + ' ' + String(tr.album || '')).toLowerCase().includes(qLow));
         const tasks = [];
         if (mode === 'local') {
-          const qLow = q.toLowerCase();
-          const localHits = localTracks.filter((tr) => (tr.title + ' ' + tr.artist).toLowerCase().includes(qLow));
-          tasks.push(Promise.resolve(localHits));
+          tasks.push(Promise.resolve(filterLocal(localTracks)));
+        } else if (mode === 'fm') {
+          tasks.push(fetchRadio(q, 30));
+        } else if (mode === 'sb') {
+          tasks.push(fetchSupabaseTracks(q, 80));
+          tasks.push(Promise.resolve(filterLocal(communityTracks)));
+        } else if (mode === 'pack') {
+          if (!bulkTracks.length) await loadBulkJsonCatalogs();
+          tasks.push(Promise.resolve(filterLocal(bulkTracks.concat(importedTracks))));
+        } else if (mode === 'open') {
+          tasks.push(fetchOpenCatalogs(q, 15));
+          tasks.push(fetchArchive(q, 12));
         } else {
           if (mode === 'gh_main' || mode === 'audius') tasks.push(fetchAudius(q, 25));
-          if (mode === 'gh_main' || mode === 'archive') tasks.push(fetchArchive(q, 15));
+          if (mode === 'gh_main' || mode === 'archive') tasks.push(fetchArchive(q, 12));
+          if (mode === 'gh_main') {
+            tasks.push(fetchSupabaseTracks(q, 60), fetchOpenCatalogs(q, 8), Promise.resolve(filterLocal(bulkTracks.concat(importedTracks, communityTracks))));
+          }
           if (!IS_GITHUB_PAGES && SAAVN_API_HOSTS.length) tasks.push(fetchJioSaavn(q, searchPage, 20));
           if (mode === 'itunes' || (mode === 'gh_main' && allowPreviews)) tasks.push(fetchItunesPreview(q, 15));
         }
 
         const batches = await Promise.all(tasks);
-        const merged = searchResults.concat(...batches);
-        const seen = new Set();
-        searchResults = merged.filter((tr) => { if (seen.has(tr.id)) return false; seen.add(tr.id); return true; });
+        searchResults = dedupeTracks(searchResults.concat(...batches));
+        rebuildTrackIndex();
 
         searchBusy = false; recordHit(1);
         document.getElementById('searchCountBadge').textContent = String(searchResults.length);
@@ -1496,22 +2160,20 @@
         if (src === 'jiosaavn') return 'FULL • SAAVN';
         if (src === 'audius') return 'FULL • AUDIUS';
         if (src === 'archive') return 'FULL • ARCHIVE';
+        if (src === 'sb') return 'SAAZ • COMMUNITY';
+        if (src === 'fm') return 'LIVE • FM';
+        if (src === 'pack') return 'FULL • PACK';
+        if (src === 'import') return 'IMPORTED';
+        if (src === 'open') return 'OPEN • CC';
         if (src === 'local') return 'LOCAL';
         if (src === 'preview') return '30s PREVIEW';
         return 'FULL';
       }
       function isLiked(id) { return state.favorites.some((tr) => tr.id === id); }
 
-      // Track catalog lookup (sirf manual playlist render/add ke liye)
+      // O(1) Map lookup for manual playlists and card binding
       function findTrackById(id) {
-        const pools = [
-          ...state.favorites,
-          ...localTracks,
-          ...searchResults,
-          ...Object.values(shelfData).flat(),
-          ...SAMPLE_TRACKS
-        ];
-        return pools.find((tr) => tr && tr.id === id) || null;
+        return trackIndex.get(String(id)) || (currentTrack && String(currentTrack.id) === String(id) ? currentTrack : null);
       }
 
       // Like: sirf favorites mein toggle, koi auto-playlist nahi
@@ -1596,7 +2258,7 @@
 
       function bindCards(container, list, opts) {
         container.querySelectorAll('.card').forEach((el) => {
-          const track = list.find((tr) => tr.id === el.dataset.id);
+          const track = trackIndex.get(String(el.dataset.id)) || list.find((tr) => tr.id === el.dataset.id);
           if (!track) return;
           el.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-act]');
@@ -1798,6 +2460,7 @@
         document.getElementById('favCountBadge').textContent = String(state.favorites.length);
         document.getElementById('queueCountBadge').textContent = String(queue.length);
         document.getElementById('totalHitsValue').textContent = String(state.totalHits);
+        rebuildTrackIndex();
         renderPlaylists();
       }
 
@@ -1812,11 +2475,12 @@
       }
 
       function setNav(nav) {
-        activeNav = nav; activePlaylistId = null;
+        activeNav = nav; activePlaylistId = null; renderLimit = PAGE_SIZE;
         document.querySelectorAll('.nav-btn').forEach((b) => {
           const on = b.dataset.nav === nav;
           b.className = 'nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition ' + (on ? 'bg-purple-500/20 text-purple-200 border border-purple-400/30 font-semibold' : 'text-slate-300 hover:bg-white/5 border border-transparent');
         });
+        if (nav === 'radio') initRadioShelves();
         renderCanvas();
       }
 
@@ -1833,38 +2497,44 @@
 
         localPanel.classList.toggle('hidden', activeNav !== 'local');
         faqsPanel.classList.toggle('hidden', activeNav !== 'faqs');
-        pagination.classList.toggle('hidden', activeNav !== 'search' || !searchResults.length);
-        pagination.classList.toggle('flex', activeNav === 'search' && searchResults.length > 0);
-
         if (activeNav === 'faqs') { homeShelves.classList.add('hidden'); flatGrid.classList.add('hidden'); emptyBox.classList.add('hidden'); titleEl.textContent = dict.faqsTitle; subEl.textContent = dict.faqsSub; return; }
 
-        if (activeNav === 'home' && !activePill) {
-          const displayShelves = localTracks.length
-            ? [{ id: '__local', title: 'Local MP3 Library', query: '' }].concat(SHELVES)
-            : SHELVES;
-          const hasShelf = displayShelves.some((s) => ((s.id === '__local' ? localTracks : shelfData[s.id]) || []).length);
-          titleEl.textContent = dict.homeTitle; subEl.textContent = dict.homeSub;
+        if ((activeNav === 'home' || activeNav === 'radio') && !activePill) {
+          const isRadio = activeNav === 'radio';
+          const base = isRadio ? SHELVES.filter((s) => s.kind === 'radio') : SHELVES.filter((s) => s.kind !== 'radio');
+          const extras = [];
+          if (!isRadio && localTracks.length) extras.push({ id: '__local', title: 'Local MP3 Library', query: '' });
+          if (!isRadio && shelfData.__imported && shelfData.__imported.length) extras.push({ id: '__imported', title: 'Imported Playlists / Packs', query: '' });
+          const displayShelves = extras.concat(base);
+          const shelfList = (id) => id === '__local' ? localTracks : (shelfData[id] || []);
+          const hasShelf = displayShelves.some((s) => shelfList(s.id).length);
+          titleEl.textContent = isRadio ? 'FM / Live Radio' : dict.homeTitle;
+          subEl.textContent = isRadio ? 'Hindi, Devotional, Bhajan, Regional, Classical & Global live streams.' : dict.homeSub;
           if (!hasShelf) {
             homeShelves.classList.add('hidden'); flatGrid.classList.add('hidden'); homeShelves.innerHTML = '';
-            showEmptyState('Catalog unavailable right now', 'Catalog APIs are blocked on this network/browser. Retry, load optional samples, or add Local MP3 files.');
+            showEmptyState(isRadio ? 'Live radio unavailable right now' : 'Catalog unavailable right now',
+              isRadio ? 'RadioBrowser could not be reached. Tap ↻ Retry or import an M3U playlist.' : 'Catalog APIs are blocked on this network/browser. Retry, submit a stream, or add Local MP3 files.');
             return;
           }
           emptyBox.classList.add('hidden');
           homeShelves.classList.remove('hidden'); flatGrid.classList.add('hidden');
           homeShelves.innerHTML = displayShelves.map((s) => {
-            const list = s.id === '__local' ? localTracks : (shelfData[s.id] || []);
+            const list = shelfList(s.id);
             if (!list.length) return '';
             return '<section class="space-y-3"><div class="flex items-center justify-between gap-2"><h3 class="text-base sm:text-lg font-bold text-white">' + escXml(s.title) + ' <span class="text-xs font-normal text-slate-400">(' + list.length + ')</span></h3><button type="button" data-seeall="' + s.id + '" class="text-xs font-semibold text-purple-300 hover:text-purple-200">' + dict.seeAll + ' &rarr;</button></div><div class="shelf-row grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4" data-shelf="' + s.id + '">' + list.slice(0, 10).map(trackCardHTML).join('') + '</div></section>';
           }).join('');
-          homeShelves.querySelectorAll('.shelf-row').forEach((row) => {
-            const list = row.dataset.shelf === '__local' ? localTracks : (shelfData[row.dataset.shelf] || []);
-            bindCards(row, list);
-          });
+          homeShelves.querySelectorAll('.shelf-row').forEach((row) => bindCards(row, shelfList(row.dataset.shelf)));
           homeShelves.querySelectorAll('[data-seeall]').forEach((btn) => btn.addEventListener('click', () => {
-            if (btn.dataset.seeall === '__local') { setNav('local'); return; }
-            const s = SHELVES.find((x) => x.id === btn.dataset.seeall);
+            const id = btn.dataset.seeall;
+            if (id === '__local') { setNav('local'); return; }
+            if (id === '__imported') { searchResults = (shelfData.__imported || []).slice(); lastSearchQuery = 'Imported'; setNav('search'); return; }
+            if (id === 'sb') { document.getElementById('searchSourceSelect').value = 'sb'; runSearch('a', false); return; }
+            if (id === 'pack') { document.getElementById('searchSourceSelect').value = 'pack'; searchResults = bulkTracks.slice(); lastSearchQuery = 'Bulk JSON Packs'; setNav('search'); return; }
+            if (id === 'open') { document.getElementById('searchSourceSelect').value = 'open'; runSearch('bhajan', false); return; }
+            if (id.startsWith('radio_')) { document.getElementById('searchSourceSelect').value = 'fm'; const s = SHELVES.find((x) => x.id === id); runSearch(s ? s.query.replace(/\|/g, ' ') : 'hindi', false); return; }
+            const s = SHELVES.find((x) => x.id === id);
             lastSearchQuery = s ? s.query : 'Arijit Singh';
-            searchResults = (shelfData[btn.dataset.seeall] || []).slice();
+            searchResults = (shelfData[id] || []).slice();
             setNav('search');
           }));
           return;
@@ -1882,10 +2552,15 @@
         const activePl = state.playlists.find((p) => p.id === activePlaylistId);
         titleEl.textContent = activeNav === 'local' ? dict.localTitle : activeNav === 'favorites' ? dict.favTitle : activeNav === 'queue' ? dict.queueTitle : activeNav === 'playlist' ? (activePl ? activePl.name : dict.playlistsLabel) : (lastSearchQuery ? 'Search: ' + lastSearchQuery : dict.navSearch);
         subEl.textContent = dict.availableHere + ' (' + list.length + ')';
-        document.getElementById('searchCount').textContent = 'Showing ' + list.length + ' tracks (Page ' + searchPage + ')';
+        const shown = list.slice(0, renderLimit);
+        document.getElementById('searchCount').textContent = 'Showing ' + shown.length + ' of ' + list.length + ' tracks (Page ' + searchPage + ')';
+        const flatMore = list.length > renderLimit;
+        pagination.classList.toggle('hidden', !(flatMore || (activeNav === 'search' && searchResults.length > 0)));
+        pagination.classList.toggle('flex', flatMore || (activeNav === 'search' && searchResults.length > 0));
+        document.getElementById('loadMoreBtn').textContent = flatMore ? 'Show More (' + (list.length - renderLimit) + ' left)' : 'Load More Songs';
         const cardOpts = { inPlaylist: activeNav === 'playlist' };
-        if (!list.length) { flatGrid.innerHTML = ''; showEmptyState(); }
-        else { emptyBox.classList.add('hidden'); flatGrid.innerHTML = list.map((tr) => trackCardHTML(tr, cardOpts)).join(''); bindCards(flatGrid, list, cardOpts); }
+        if (!shown.length) { flatGrid.innerHTML = ''; showEmptyState(); }
+        else { emptyBox.classList.add('hidden'); flatGrid.innerHTML = shown.map((tr) => trackCardHTML(tr, cardOpts)).join(''); bindCards(flatGrid, shown, cardOpts); }
       }
 
       function showEmptyState(title, sub) {
@@ -1901,12 +2576,41 @@
         setNav('home');
         showToast('Showing built-in demo samples — not the full catalog');
       }
+      async function loadOpenShelf() {
+        const [openTracks, archiveMulti] = await Promise.all([
+          fetchOpenCatalogs('bhajan ghazal classical folk', 14),
+          fetchArchiveMulti(ARCHIVE_GENRE_QUERIES, 18)
+        ]);
+        shelfData.open = dedupeTracks(openTracks.concat(archiveMulti)).slice(0, 40);
+        rebuildTrackIndex();
+      }
+      let radioLoading = false;
+      async function initRadioShelves(force) {
+        if (radioLoading || (radioLoaded && !force)) return;
+        radioLoading = true; radioLoaded = true;
+        if (activeNav === 'radio') setStatus('Loading Live FM...');
+        const radioShelves = SHELVES.filter((s) => s.kind === 'radio');
+        const results = await Promise.all(radioShelves.map((s) => fetchRadio(s.query, 12)));
+        radioShelves.forEach((s, i) => { shelfData[s.id] = results[i] || []; });
+        const urls = new Set();
+        radioTracks = dedupeTracks(radioShelves.flatMap((s) => shelfData[s.id])).filter((tr) => {
+          if (urls.has(tr.streamUrl)) return false;
+          urls.add(tr.streamUrl); return true;
+        });
+        radioLoading = false;
+        rebuildTrackIndex();
+        if (activeNav === 'radio') {
+          setStatus(radioTracks.length ? 'Live FM Ready' : 'Radio Unavailable');
+          renderCanvas();
+        }
+      }
       async function initShelves() {
-        setStatus('Loading Audius & Archive...');
-        const results = await Promise.all(SHELVES.map(async (s) => {
+        setStatus('Loading Open Catalogs...');
+        const musicShelves = SHELVES.filter((s) => s.kind === 'music');
+        const results = await Promise.all(musicShelves.map(async (s, idx) => {
           const [aud, arc] = await Promise.all([
             fetchAudius(s.query, 15),
-            fetchArchive(s.query, 10)
+            idx === 0 ? fetchArchiveMulti(ARCHIVE_GENRE_QUERIES.slice(0, 3), 12) : fetchArchive(s.query, 10)
           ]);
           const combined = aud.concat(arc);
           if (combined.length) return combined;
@@ -1914,18 +2618,57 @@
           if (state.allowPreviews) return await fetchItunesPreview(s.query, 12);
           return [];
         }));
-        SHELVES.forEach((s, i) => { shelfData[s.id] = results[i] || []; });
+        musicShelves.forEach((s, i) => { shelfData[s.id] = dedupeTracks(results[i] || []); });
+        await Promise.all([
+          loadCommunityCatalog(),
+          loadBulkJsonCatalogs(),
+          loadOpenShelf(),
+          restoreImportedTracks()
+        ]);
+        rebuildTrackIndex();
         const hasShelf = SHELVES.some((s) => (shelfData[s.id] || []).length);
         setStatus(hasShelf ? 'Ready' : 'Catalog Unavailable');
-        if (!hasShelf) showToast('Catalog APIs blocked — no demo tracks shown. Tap ↻ Retry, Instant Samples, or add Local MP3.');
+        if (!hasShelf) showToast('Catalog APIs blocked — no demo tracks shown. Tap ↻ Retry, Submit Track, or add Local MP3.');
         renderCanvas();
+        initRadioShelves(); // load live FM in background
+      }
+      function restoreImportedTracks() {
+        const saved = readJsonKey(IMPORTED_TRACKS_KEY).map((r) => normalizeTrack(r, 'imp')).filter(Boolean);
+        importedTracks = dedupeTracks(saved.concat(importedTracks));
+        shelfData.__imported = importedTracks.slice();
+        rebuildTrackIndex();
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+        if (id === 'streamFallbackModal') { $('fbEmbedFrame').innerHTML = ''; streamFallbackTrack = null; }
+      }
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
       }
 
-      function handleFiles(fileList) {
+      async function handleFiles(fileList) {
         const files = Array.from(fileList || []).filter((f) => f.type.startsWith('audio/') || AUDIO_EXT.test(f.name));
         if (!files.length) return showToast('No valid MP3/audio files found');
-        const added = files.map((file, i) => ({ id: 'loc-' + file.name + '-' + i, title: file.name.replace(AUDIO_EXT, ''), artist: 'Local MP3', duration: 0, artwork: artFor(file.name), streamUrl: URL.createObjectURL(file), source: 'local' }));
-        localTracks = added.concat(localTracks); updateBadges(); setNav('local');
+        const stamp = Date.now();
+        const added = files.map((file, i) => ({
+          id: 'loc-' + file.name + '-' + stamp + '-' + i,
+          title: file.name.replace(AUDIO_EXT, ''),
+          artist: 'Local MP3',
+          album: 'My Local Library',
+          duration: 0,
+          artwork: artFor(file.name),
+          streamUrl: URL.createObjectURL(file),
+          mirrors: [],
+          source: 'local',
+          externalUrl: ''
+        }));
+        localTracks = added.concat(localTracks);
+        updateBadges(); setNav('local');
+        showToast(added.length + ' local track(s) loaded — saved for refresh');
+        try { await idbPutEntries(added.map((tr, i) => ({ id: tr.id, name: files[i].name, title: tr.title, file: files[i] }))); }
+        catch (e) { showToast('Local tracks loaded (browser blocked persistent storage)'); }
       }
 
       // Bindings
@@ -1945,7 +2688,33 @@
       document.getElementById('dcAudioEl').addEventListener('play', () => { if (dcCurrentTrack && !dcCurrentTrack.videoId) dcStatus('Playing'); });
       document.getElementById('dcAudioEl').addEventListener('pause', () => { if (dcCurrentTrack && !dcCurrentTrack.videoId) dcStatus('Paused'); });
       document.getElementById('dcAudioEl').addEventListener('error', () => { if (dcCurrentTrack && !dcCurrentTrack.videoId) dcStatus('Stream error — try another track'); });
-      document.getElementById('loadMoreBtn').addEventListener('click', () => { if (lastSearchQuery) { searchPage++; runSearch(lastSearchQuery, true); } });
+      document.getElementById('loadMoreBtn').addEventListener('click', () => {
+        const total = activeNav === 'search' ? searchResults.length : 0;
+        if (total > renderLimit) { renderLimit += PAGE_SIZE; renderCanvas(); }
+        else if (lastSearchQuery) { searchPage++; runSearch(lastSearchQuery, true); }
+      });
+      ['submitTrackBtn', 'sideSubmitBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => openModal('submitTrackModal')));
+      ['importPlaylistBtn', 'sideImportBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => openModal('importModal')));
+      ['subCancelBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => closeModal('submitTrackModal')));
+      ['importCancelBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => closeModal('importModal')));
+      ['fbCloseBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => closeModal('streamFallbackModal')));
+      $('submitTrackForm').addEventListener('submit', submitCommunityTrack);
+      $('importPickBtn').addEventListener('click', () => $('importFileInput').click());
+      $('importFileInput').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => { $('importText').value = String(reader.result || ''); if (!$('importName').value) $('importName').value = f.name.replace(/\.(m3u8?|json|txt)$/i, ''); $('importStatus').textContent = 'Loaded ' + f.name + ' — click Import Tracks'; };
+        reader.readAsText(f);
+        e.target.value = '';
+      });
+      $('importApplyBtn').addEventListener('click', applyImport);
+      $('fbRetryBtn').addEventListener('click', () => { if (streamFallbackTrack) { playAttemptToken++; playTrack(streamFallbackTrack); } });
+      $('fbNextBtn').addEventListener('click', () => { closeModal('streamFallbackModal'); playNext(); });
+      $('fbDcBtn').addEventListener('click', () => { closeModal('streamFallbackModal'); openDownloadCenter(streamFallbackTrack); });
+      ['submitTrackModal', 'importModal', 'streamFallbackModal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
+      });
       document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => setNav(b.dataset.nav)));
       document.getElementById('footerFaqsBtn').addEventListener('click', () => setNav('faqs'));
       document.getElementById('langToggleBtn').addEventListener('click', () => { state.lang = state.lang === 'en' ? 'hi' : 'en'; saveState(); applyI18n(); });
