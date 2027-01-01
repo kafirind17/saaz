@@ -666,6 +666,10 @@
       function escXml(s) {
         return String(s == null ? '' : s).replace(/[<>&"']/g, (c) => ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;', "'":'&apos;' }[c]));
       }
+      function setStatus(text) {
+        const el = document.getElementById('statusPill');
+        if (el) el.textContent = text;
+      }
       function artFor(seed) {
         const str = String(seed || 'Saaz');
         let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
@@ -1017,7 +1021,7 @@
         if (!track) return;
         currentTrack = track;
         document.getElementById('trackNotesInput').value = state.notes[track.id] || '';
-        document.getElementById('statusPill').textContent = 'Streaming Full Song...';
+        setStatus('Streaming Full Song...');
         updatePlayerUI(); loadLyricsForTrack(track); renderCanvas();
 
         const candidates = [];
@@ -1030,7 +1034,7 @@
             audioEl.volume = Number(document.getElementById('volumeBar').value);
             await audioEl.play();
             isPlaying = true; skipAttempts = 0;
-            document.getElementById('statusPill').textContent = track.source === 'preview' ? '30s Preview' : t().availableHere;
+            setStatus(track.source === 'preview' ? '30s Preview' : t().availableHere);
             updatePlayerUI(); return;
           } catch (e) {}
         }
@@ -1045,7 +1049,7 @@
         if (!q || searchBusy) return;
         if (!append) { lastSearchQuery = q; searchPage = 1; searchResults = []; }
         searchBusy = true; activeNav = 'search'; renderCanvas();
-        document.getElementById('statusPill').textContent = 'Searching Full Songs...';
+        setStatus('Searching Full Songs...');
 
         const mode = document.getElementById('searchSourceSelect').value;
         const allowPreviews = document.getElementById('allowPreviewsToggle').checked;
@@ -1068,7 +1072,7 @@
 
         searchBusy = false; recordHit(1);
         document.getElementById('searchCountBadge').textContent = String(searchResults.length);
-        document.getElementById('statusPill').textContent = searchResults.length ? searchResults.length + ' Tracks' : 'No Full Tracks';
+        setStatus(searchResults.length ? searchResults.length + ' Tracks' : 'No Full Tracks');
         renderCanvas();
       }
 
@@ -1802,12 +1806,12 @@
       function loadInstantSamples() {
         SHELVES.forEach((s) => { shelfData[s.id] = SAMPLE_TRACKS.slice(); });
         activePill = '';
-        document.getElementById('statusPill').textContent = 'Instant Samples (Optional)';
+        setStatus('Instant Samples (Optional)');
         setNav('home');
         showToast('Showing built-in demo samples — not the full catalog');
       }
       async function initShelves() {
-        document.getElementById('statusPill').textContent = 'Loading Audius & Archive...';
+        setStatus('Loading Audius & Archive...');
         const results = await Promise.all(SHELVES.map(async (s) => {
           const [aud, arc] = await Promise.all([
             fetchAudius(s.query, 15),
@@ -1821,7 +1825,7 @@
         }));
         SHELVES.forEach((s, i) => { shelfData[s.id] = results[i] || SAMPLE_TRACKS; });
         const usingSamples = SHELVES.every((s) => (shelfData[s.id] || []).length && (shelfData[s.id] || []).every((tr) => String(tr.id).startsWith('smp-')));
-        document.getElementById('statusPill').textContent = usingSamples ? 'Offline Samples (APIs Blocked)' : 'GitHub Mode Ready';
+        setStatus(usingSamples ? 'Offline Samples (APIs Blocked)' : 'Ready');
         if (usingSamples) showToast('Catalog APIs blocked — showing optional built-in samples; tap ↻ Retry');
         renderCanvas();
       }
