@@ -703,6 +703,9 @@
         'https://nl1.api.radio-browser.info'
       ];
       const ARCHIVE_GENRE_QUERIES = ['bhajan', 'ghazal', 'folk', 'classical', 'indie', 'podcasts'];
+      const DEVOTIONAL_QUERIES = ['hanuman chalisa', 'krishna bhajan', 'radha krishna bhajan', 'shiv mantra', 'ram bhajan', 'mata rani aarti', 'ganesh aarti', 'gurbani', 'sufi qawwali', 'morning bhajan', 'devotional', 'bhakti', 'mantra', 'aarti', 'chalisa', 'kirtan', 'nasheed', 'vandana', 'shlok', 'stotram'];
+      const DEVOTIONAL_TERMS = ['devotional','bhakti','bhajan','hanuman','chalisa','krishna','radha','shiv','ram','mata','aarti','ganesh','vishnu','sai','guru','gurbani','qawwali','nasheed','mantra','kirtan','stotram','shlok','vandana','meditation','sufi'];
+      const DEVOTIONAL_KEYS = ['hanuman chalisa','krishna bhajan','radha krishna','shiv mantra','ram bhajan','mata rani','ganesh aarti','gurbani','sufi qawwali','morning bhajan','devotional','bhakti'];
       const BULK_JSON_PACK_URLS = [
         './tracks-pack.json',
         'https://raw.githubusercontent.com/kafirind17/saaz/main/tracks-pack.json',
@@ -1187,8 +1190,18 @@
         }));
         return resolved.filter(Boolean);
       }
+      function isDevotionalQuery(q) {
+        const t = String(q || '').toLowerCase();
+        if (!t) return false;
+        return DEVOTIONAL_TERMS.some((w) => t.includes(w));
+      }
       async function fetchArchive(query, limit) {
-        const docs = await archiveSearchDocs(query || 'indian music', limit || 10);
+        const term = String(query || 'indian music');
+        const devo = isDevotionalQuery(term);
+        const queries = devo ? Array.from(new Set([term, ...DEVOTIONAL_QUERIES.slice(0, 4)])) : [term];
+        const batches = await Promise.all(queries.map((q) => archiveSearchDocs(q, limit || 10)));
+        const seen = new Set();
+        const docs = batches.flat().filter((d) => d && d.identifier && !seen.has(d.identifier) && seen.add(d.identifier));
         return docsToArchiveTracks(docs, limit || 10);
       }
       async function fetchArchiveMulti(queries, limit) {
